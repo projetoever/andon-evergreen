@@ -300,9 +300,14 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
     { label: "Tempo total", value: call.totalCallMinutes, note: "Da abertura ao fechamento" },
   ];
   const timeline = buildHistoryMilestones(call);
+  const notes = ([
+    ["Informação do operador", call.operatorNote],
+    ["Descrição da falha", call.failureDescription],
+    ["Anotações do chamado", call.notes],
+    ["Motivo do cancelamento", call.cancelReason],
+  ] as const).filter(([, value]) => Boolean(value?.trim()));
   return (
     <div className="space-y-5" aria-label={ui("Registro completo disponível")}>
-      <CallBiParticipationPanel call={call}/>
       <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Tempos registrados")}>
         <h3 className="flex items-center gap-2 text-sm font-bold">
           <Clock3 className="h-4 w-4 text-primary"/>{ui("Tempos de cada etapa")}
@@ -387,11 +392,44 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
           </div>)}
         </dl>
       </section>
-      <p role="note" className="rounded-lg border border-info/40 bg-info/10 p-3 text-xs text-muted-foreground">
-        {ui("A linha do tempo contém apenas eventos vinculados a este chamado e máquina. Eventos administrativos sem vínculo e registros legados ausentes não são inventados.")}
-        {call.auditTruncated && <strong className="mt-1 block text-warning">
+      <details className="rounded-xl border border-border bg-card p-4">
+        <summary className="flex cursor-pointer items-center gap-2 text-sm font-bold">
+          <ShieldCheck className="h-4 w-4 text-primary"/>{ui("Rastreabilidade e eventos de auditoria")}
+          <span className="ml-auto text-xs font-normal text-muted-foreground">
+            {call.auditEvents?.length ?? 0} {ui("registros")}
+          </span>
+        </summary>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {ui("Os eventos auditados comprovam ações, mas não representam novos atendimentos ou paradas.")}
+        </p>
+        {call.auditEvents?.length ? <ol className="mt-3 space-y-2">
+          {call.auditEvents.map(audit => <li key={audit.id}
+            className="flex flex-wrap items-baseline justify-between gap-3 rounded-lg border border-border p-3 text-xs">
+            <div className="min-w-0">
+              <strong>{ui(AUDIT_LABELS[audit.action] ?? audit.action)}</strong>
+              <p className="mt-1 break-words text-muted-foreground">
+                {[audit.actorName || ui("Ator não informado"), ui(audit.result)].join(" · ")}
+              </p>
+              <code className="mt-1 block break-all text-[11px] text-muted-foreground">{audit.action}</code>
+            </div>
+            <time dateTime={audit.occurredAt} className="tabular-nums text-muted-foreground">
+              {showInstant(audit.occurredAt)}
+            </time>
+          </li>)}
+        </ol> : <p className="mt-2 text-xs text-muted-foreground">{ui("Nenhum evento de auditoria vinculado.")}</p>}
+        {call.auditTruncated && <strong className="mt-3 block text-xs text-warning">
           {ui("Há mais de 200 registros auditáveis. Exibição parcial; consulte a auditoria autorizada para análise integral.")}
         </strong>}
+      </details>
+      <details className="rounded-xl border border-border bg-card p-4">
+        <summary className="cursor-pointer text-sm font-bold">
+          {ui("Critérios e participação nos indicadores do BI")}
+        </summary>
+        <div className="mt-3"><CallBiParticipationPanel call={call}/></div>
+      </details>
+      <p role="note" className="rounded-lg border border-info/40 bg-info/10 p-3 text-xs text-muted-foreground">
+        {ui("A linha do tempo contém apenas eventos vinculados a este chamado e máquina. Eventos administrativos sem vínculo e registros legados ausentes não são inventados.")}
+
       </p>
     </div>
   );
