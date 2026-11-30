@@ -615,28 +615,32 @@ export function GlobalCallHistoryPage() {
                 <p role="status" className="p-4 text-sm text-muted-foreground">{ui("Nenhum chamado encontrado para esses filtros.")}</p>
               )}
               {!loading && !error && result?.items.map(call=>(
-                <button key={call.id} type="button" aria-pressed={selectedId===call.id}
+                <button key={call.id} type="button" title={`${ui("ID")}: ${call.id}`} aria-pressed={selectedId===call.id}
                   onClick={() => {setSelectedId(call.id);setMobileDetail(true);}}
                   className={`w-full space-y-2 rounded-lg border px-3 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selectedId===call.id ? "border-primary bg-primary/10" : "border-border bg-background hover:bg-muted/50"}`}>
                   <span className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
                     <span className="flex items-center gap-1 text-primary"><Clock3 className="h-3.5 w-3.5" />{formatInstant(call.openedAt)}</span>
                     <span className="text-muted-foreground">{ui(STATUS_LABELS[call.status] || call.status)}</span>
                   </span>
-                  <span className="block break-words text-sm font-bold">{call.machine?.name || call.machineId} · {call.callReasonSnapshot?.optionNameSnapshot || call.subtype || call.category}</span>
+                  <span className="block break-words text-sm font-bold">
+                     {call.machine?.name || call.machineId}
+                     {" · "}
+                     {call.callReasonSnapshot
+                       ? [call.callReasonSnapshot.reasonNameSnapshot, call.callReasonSnapshot.optionNameSnapshot]
+                           .filter(Boolean).join(" / ")
+                       : call.subtype || call.category}
+                   </span>
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                     <span>{ui("OS")} {call.workOrderNumber || "—"}</span>
                     <span aria-hidden="true">·</span>
                     <span>{ui("Criticidade")}: {ui(CRITICALITY_LABELS[call.criticality] || call.criticality)}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{call.failureClassification || ui("Sem classificação")}</span>
+                    <span>{classifications.find(item => item.value === call.failureClassification)?.label || call.failureClassification || ui("Sem classificação")}</span>
                   </span>
                   <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                     <span>{call.isSystemTest ? ui("Teste do sistema") : ui("Chamado real")}</span>
                     <span aria-hidden="true">·</span>
                     <span className="min-w-0 truncate">{call.technicianNames?.join(", ") || call.technicianName || ui("Sem mantenedor")}</span>
-                  </span>
-                  <span className="block truncate text-[11px] text-muted-foreground" title={call.id}>
-                    {ui("ID")}: {call.id}
                   </span>
                 </button>
               ))}
