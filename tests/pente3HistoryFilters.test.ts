@@ -12,7 +12,7 @@ test("PENTE 3-C: pending filters are visible and export still uses applied param
   assert.match(page, /getAuditedGlobalHistoryExport\(requested\)/);
   assert.match(page, /machineId: machineContextLocked \? requestedMachineId : applied\.machineId/);
   assert.match(page, /downloadGlobalHistoryPageCsv\(result\.items\)/);
-  assert.match(page, /call\.failureClassification \|\| ui\("Sem classificação"\)/);
+  assert.match(page, /displayClassification\(call\.failureClassification, classifications\) \|\| ui\("Sem classificação"\)/);
   assert.match(page, /const reset = \(\) => \{/);
 });
 
