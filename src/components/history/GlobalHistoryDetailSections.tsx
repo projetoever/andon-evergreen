@@ -321,15 +321,41 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
       </section>
       <OperationalImpact call={call}/>
       <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Linha do tempo do chamado")}>
-        <h3 className="flex items-center gap-2 text-sm font-bold"><Activity className="h-4 w-4 text-primary"/>{ui("Linha do tempo do chamado")}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-sm font-bold">
+            <Activity className="h-4 w-4 text-primary"/>{ui("Evolução operacional do chamado")}
+          </h3>
+          <span className="text-xs text-muted-foreground">{timeline.length} {ui("marcos registrados")}</span>
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {ui("Ações operacionais e paradas documentadas. Os registros auditáveis e as sessões individuais ficam disponíveis em detalhes, sem repetições aqui.")}
+        </p>
         {timeline.length ? (
-          <ol className="mt-3 space-y-3 border-l-2 border-border pl-4">
-            {timeline.map(event=><li key={event.id} className="relative text-sm">
-              <span className={`absolute -left-[21px] top-1 h-2 w-2 rounded-full ${event.id.startsWith("impact-") ? "bg-danger" : event.id.startsWith("tech-") ? "bg-info" : event.id.startsWith("audit-") ? "bg-warning" : "bg-primary"}`} aria-hidden="true"/>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong>{event.label}</strong><time className="text-xs text-muted-foreground">{showInstant(event.at)}</time>
+          <ol className="mt-4 space-y-4 border-l-2 border-border pl-4">
+            {timeline.map(event => <li key={event.id} className="relative min-w-0 text-sm">
+              <span className={"absolute -left-[21px] top-1 h-2 w-2 rounded-full " + (
+                event.kind.startsWith("impact") ? "bg-danger" :
+                event.kind === "technician" || event.kind === "attended" ? "bg-info" :
+                event.kind === "diagnosis" || event.kind === "cancelled" ? "bg-warning" : "bg-primary"
+              )} aria-hidden="true"/>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <strong className="break-words">{ui(event.label)}</strong>
+                <time dateTime={event.at} className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                  {showInstant(event.at)}
+                </time>
               </div>
               {event.description && <p className="mt-1 break-words text-xs text-muted-foreground">{event.description}</p>}
+              {event.kind === "impact_start" && validDuration(event.durationSeconds) && (
+                <p className="mt-1 text-xs font-semibold text-danger">
+                  {ui("Duração da parada registrada")}: {validDuration(event.durationSeconds)}
+                </p>
+              )}
+              {event.diagnosticChanges && <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                {event.diagnosticChanges.map(change => <li key={change.field}>
+                  <strong>{ui(change.field)}:</strong> {change.previous || ui("Não informado")}
+                  {" → "}{change.next || ui("Não informado")}
+                </li>)}
+              </ul>}
             </li>)}
           </ol>
         ) : <p className="mt-2 text-sm text-muted-foreground">{ui("Nenhum evento com horário válido.")}</p>}
