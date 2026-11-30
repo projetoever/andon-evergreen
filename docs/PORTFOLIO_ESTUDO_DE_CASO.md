@@ -88,7 +88,7 @@ flowchart LR
 - A CI exercita build, PostgreSQL e regressões, além de scripts do instalador Windows.
 - O marco de documentação M1 foi integrado à `main` pela [PR #657](https://github.com/projetoever/andon-evergreen/pull/657).
 - A [PR #658](https://github.com/projetoever/andon-evergreen/pull/658) reúne runbook de HML, plano de capturas e transferência, ainda em rascunho na data desta revisão.
-- A `main` possui correções de cadastro e CSRF posteriores ao marco documental. **O GitHub não prova, por si só, que o notebook ou uma fábrica já recebeu essa versão.**
+- A `main` incorpora correções de cadastro/CSRF e um refinamento posterior do Histórico Global (PENTE 3-H; commit `8520adbc07671984785dea45f5c86b29ecba4111`, em 30/11/2026). **O GitHub não prova, por si só, que o notebook ou uma fábrica já recebeu essa versão.**
 
 **Não comprovado neste estudo:** desempenho de campo, taxas de redução de downtime, aceites físicos de Android/iOS, continuidade industrial, integrações produtivas com CLPs/ESP32, direito de distribuir código e liberação comercial.
 
