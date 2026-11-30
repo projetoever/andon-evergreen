@@ -38,6 +38,19 @@ const AUDIT_LABELS: Record<string, string> = {
   "calls.technicianEnd": "Saída de mantenedor",
 };
 
+const CLASSIFICATION_LABELS: Record<string, string> = {
+  mechanical_failure: "Falha mecânica",
+  electrical_failure: "Falha elétrica",
+};
+const IMPACT_SOURCE_LABELS: Record<string, string> = {
+  call_opened_stopped: "Parada registrada na abertura",
+};
+const AUDIT_RESULT_LABELS: Record<string, string> = {
+  success: "Concluído",
+  failure: "Falhou",
+  denied: "Negado",
+};
+
 function validDuration(seconds: number | null | undefined) {
   return typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0
     ? formatBreakdownDuration(seconds) : null;
@@ -266,7 +279,7 @@ function OperationalImpact({call}:{call:GlobalHistoryCallDetail}) {
               <strong>{row.durationSeconds !== null && Number.isFinite(row.durationSeconds)
                 ? formatBreakdownDuration(row.durationSeconds!) : "—"}</strong>
             </div>
-            <div className="mt-1 text-muted-foreground">{ui("Origem")}: {row.source}</div>
+            <div className="mt-1 text-muted-foreground" title={row.source}>{ui("Origem")}: {ui(IMPACT_SOURCE_LABELS[row.source] ?? row.source)}</div>
           </li>)}
         </ul>
       </details>}
@@ -278,7 +291,7 @@ function FailureEventRow({event}:{event:GlobalHistoryFailureEvent}) {
   return (
     <li className="rounded-lg border border-border bg-background p-3 text-sm">
       <div className="flex flex-wrap justify-between gap-2">
-        <strong>{event.classification || ui("Falha sem classificação")}</strong>
+        <strong title={event.classification || undefined}>{event.classification ? ui(CLASSIFICATION_LABELS[event.classification] ?? event.classification) : ui("Falha sem classificação")}</strong>
         <span className="text-xs text-muted-foreground">{showInstant(event.startedAt)}</span>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
@@ -410,7 +423,7 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
             <div className="min-w-0">
               <strong>{ui(AUDIT_LABELS[audit.action] ?? audit.action)}</strong>
               <p className="mt-1 break-words text-muted-foreground">
-                {[audit.actorName || ui("Ator não informado"), ui(audit.result)].join(" · ")}
+                {[audit.actorName || ui("Ator não informado"), ui(AUDIT_RESULT_LABELS[audit.result] ?? audit.result)].join(" · ")}
               </p>
               <code className="mt-1 block break-all text-[11px] text-muted-foreground">{audit.action}</code>
             </div>
