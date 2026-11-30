@@ -308,26 +308,6 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
   ] as const).filter(([, value]) => Boolean(value?.trim()));
   return (
     <div className="space-y-5" aria-label={ui("Registro completo disponível")}>
-      <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Tempos registrados")}>
-        <h3 className="flex items-center gap-2 text-sm font-bold">
-          <Clock3 className="h-4 w-4 text-primary"/>{ui("Tempos de cada etapa")}
-        </h3>
-        <dl className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-          {durations.map(item => <div key={item.label} className="rounded-lg border border-border bg-muted/20 p-3">
-            <dt className="text-xs font-semibold text-muted-foreground">{ui(item.label)}</dt>
-            <dd className="mt-1 font-mono text-lg font-black tabular-nums">{showMinutes(item.value)}</dd>
-            <p className="mt-1 text-xs text-muted-foreground">{ui(item.note)}</p>
-          </div>)}
-        </dl>
-        <p className="mt-2 text-xs text-muted-foreground">
-          {ui("Os tempos registrados não são parcelas somáveis. Intervalos podem se sobrepor; sem dado comprovado, exibimos —.")}
-        </p>
-        {typeof call.maintenanceReturnCount === "number" && Number.isFinite(call.maintenanceReturnCount) &&
-          <p className="mt-2 text-xs font-semibold">
-            {ui("Retornos à manutenção registrados")}: {call.maintenanceReturnCount}
-          </p>}
-      </section>
-      <OperationalImpact call={call}/>
       <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Linha do tempo do chamado")}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-bold">
@@ -368,30 +348,52 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
           </ol>
         ) : <p className="mt-2 text-sm text-muted-foreground">{ui("Nenhum evento com horário válido.")}</p>}
       </section>
+      <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Tempos registrados")}>
+        <h3 className="flex items-center gap-2 text-sm font-bold">
+          <Clock3 className="h-4 w-4 text-primary"/>{ui("Tempos de cada etapa")}
+        </h3>
+        <dl className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {durations.map(item => <div key={item.label} className="rounded-lg border border-border bg-muted/20 p-3">
+            <dt className="text-xs font-semibold text-muted-foreground">{ui(item.label)}</dt>
+            <dd className="mt-1 font-mono text-lg font-black tabular-nums">{showMinutes(item.value)}</dd>
+            <p className="mt-1 text-xs text-muted-foreground">{ui(item.note)}</p>
+          </div>)}
+        </dl>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {ui("Os tempos registrados não são parcelas somáveis. Intervalos podem se sobrepor; sem dado comprovado, exibimos —.")}
+        </p>
+        {typeof call.maintenanceReturnCount === "number" && Number.isFinite(call.maintenanceReturnCount) &&
+          <p className="mt-2 text-xs font-semibold">
+            {ui("Retornos à manutenção registrados")}: {call.maintenanceReturnCount}
+          </p>}
+      </section>
+      <OperationalImpact call={call}/>
       <section className="rounded-xl border border-border bg-card p-4">
         <h3 className="flex items-center gap-2 text-sm font-bold"><Users className="h-4 w-4 text-primary"/>{ui("Participação dos mantenedores")}</h3>
         <TechnicianTotals call={call}/>
       </section>
-      <section className="rounded-xl border border-border bg-card p-4">
-        <h3 className="flex items-center gap-2 text-sm font-bold"><Wrench className="h-4 w-4 text-primary"/>{ui("Eventos de falha vinculados")}</h3>
+      <details className="rounded-xl border border-border bg-card p-4">
+        <summary className="flex cursor-pointer items-center gap-2 text-sm font-bold">
+          <Wrench className="h-4 w-4 text-primary"/>{ui("Eventos de falha vinculados")}
+          <span className="ml-auto text-xs font-normal text-muted-foreground">
+            {call.failureEvents?.length ?? 0} {ui("eventos")}
+          </span>
+        </summary>
         {call.failureEvents?.length ? <ul className="mt-3 space-y-2">
           {call.failureEvents.map(e=><FailureEventRow key={e.id} event={e}/>)}
         </ul> : <p className="mt-2 text-sm text-muted-foreground">{ui("Nenhum evento de falha vinculado a este chamado.")}</p>}
-      </section>
-      <section className="rounded-xl border border-border bg-card p-4">
-        <h3 className="flex items-center gap-2 text-sm font-bold"><FileText className="h-4 w-4 text-primary"/>{ui("Anotações e diagnóstico")}</h3>
+      </details>
+      {notes.length > 0 && <section className="rounded-xl border border-border bg-card p-4">
+        <h3 className="flex items-center gap-2 text-sm font-bold">
+          <FileText className="h-4 w-4 text-primary"/>{ui("Anotações e diagnóstico")}
+        </h3>
         <dl className="mt-3 space-y-3">
-          {([
-            [ui("Informação do operador"),call.operatorNote],
-            [ui("Descrição da falha"),call.failureDescription],
-            [ui("Anotações do chamado"),call.notes],
-            [ui("Motivo do cancelamento"),call.cancelReason],
-          ] as const).map(([label,value])=><div key={label} className="text-sm">
-            <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
-            <dd className="mt-1 whitespace-pre-wrap break-words">{value || "—"}</dd>
+          {notes.map(([label,value]) => <div key={label} className="text-sm">
+            <dt className="text-xs font-semibold text-muted-foreground">{ui(label)}</dt>
+            <dd className="mt-1 whitespace-pre-wrap break-words">{value}</dd>
           </div>)}
         </dl>
-      </section>
+      </section>}
       <details className="rounded-xl border border-border bg-card p-4">
         <summary className="flex cursor-pointer items-center gap-2 text-sm font-bold">
           <ShieldCheck className="h-4 w-4 text-primary"/>{ui("Rastreabilidade e eventos de auditoria")}
