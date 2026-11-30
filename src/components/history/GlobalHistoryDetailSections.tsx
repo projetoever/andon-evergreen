@@ -4,13 +4,14 @@ import type {
   GlobalHistoryFailureEvent,
   GlobalHistoryTechnicianSession,
 } from "@/services/globalHistoryService";
-import { Activity, Clock3, FileText, Gauge, Users, Wrench } from "lucide-react";
+import { Activity, Clock3, FileText, Gauge, ShieldCheck, Users, Wrench } from "lucide-react";
 import {
   historicalCallImpact, historySessionMinutes, historyTechnicianTotals,
 } from "@/utils/globalHistoryDetailMetrics";
 import { formatBreakdownDuration } from "@/utils/timeBreakdownUtils";
 import { CallBiParticipationPanel } from "@/components/history/CallBiParticipationPanel";
 import { formatSessionEndReason } from "@/utils/technicianDisplayUtils";
+import { buildHistoryMilestones } from "@/utils/globalHistoryTimeline";
 
 function showInstant(value?: string | null) {
   if (!value) return "—";
@@ -26,75 +27,33 @@ function showMinutes(value?: number | null) {
     : "—";
 }
 
-type EventLine = {
-  id: string;
-  at: string;
-  label: string;
-  description?: string | null;
+const AUDIT_LABELS: Record<string, string> = {
+  "calls.open": "Abertura confirmada",
+  "calls.attend": "Atendimento confirmado",
+  "calls.finishMaintenance": "Conclusão da manutenção confirmada",
+  "calls.finish": "Finalização confirmada",
+  "calls.cancel": "Cancelamento confirmado",
+  "calls.returnToMaintenance": "Retorno à manutenção",
+  "calls.technicianAdd": "Inclusão de mantenedor",
+  "calls.technicianEnd": "Saída de mantenedor",
 };
 
-function callTimeline(call: GlobalHistoryCallDetail): EventLine[] {
-  const entries: EventLine[] = [{ id: "opened", at: call.openedAt, label: ui("Abertura do chamado") }];
-  if (call.attendedAt)
-    entries.push({ id:"attended", at:call.attendedAt, label:ui("Início do atendimento") });
-  if (call.maintenanceCompletedAt)
-    entries.push({ id:"maintenance", at:call.maintenanceCompletedAt, label:ui("Conclusão da manutenção") });
-  if (call.finishedAt)
-    entries.push({ id:"finished", at:call.finishedAt, label:ui("Encerramento ou cancelamento") });
-  for (const s of call.technicianSessions || []) {
-    if (s.startedAt) entries.push({
-      id:"tech-start-"+s.id,at:s.startedAt,label:ui("Entrada de mantenedor"),
-      description:s.technicianName,
-    });
-    if (s.endedAt) entries.push({
-      id:"tech-end-"+s.id,at:s.endedAt,label:ui("Saída de mantenedor"),
-      description:s.technicianName,
-    });
-  }
-  for (const audit of call.auditEvents || []) {
-    entries.push({ id: "audit-"+audit.id, at: audit.occurredAt,
-      label: ui("Evento auditado") + ": " + audit.action,
-      description: [audit.actorName, audit.result].filter(Boolean).join(" · ") });
-  }
-  for (const diagnosis of call.diagnosisAudits || []) {
-    const changes = [
-      diagnosis.previousClassification !== diagnosis.newClassification ? ui("Classificação") : null,
-      diagnosis.previousResponsibility !== diagnosis.newResponsibility ? ui("Responsabilidade") : null,
-      diagnosis.previousDisposition !== diagnosis.newDisposition ? ui("Política analítica") : null,
-    ].filter(Boolean);
-    entries.push({ id: "diagnosis-"+diagnosis.id, at: diagnosis.createdAt,
-      label: ui("Revisão de diagnóstico registrada"),
-      description: [diagnosis.technicianName, changes.join(", ")].filter(Boolean).join(" · ") });
-  }
-  // Machine-stop impacts are a distinct time series; display raw timestamps
-  // and source without merging them into attendance or total call durations.
-  for (const interval of call.impactIntervals || []) {
-    if (interval.startedAt) entries.push({
-      id: "impact-start-" + interval.id,
-      at: interval.startedAt,
-      label: ui("Início de impacto de parada"),
-      description: interval.source,
-    });
-    if (interval.endedAt) entries.push({
-      id: "impact-end-" + interval.id,
-      at: interval.endedAt,
-      label: ui("Fim de impacto de parada"),
-      description: interval.source,
-    });
-  }
-  for (const e of call.failureEvents || []) {
-    entries.push({
-      id:"failure-start-"+e.id,at:e.startedAt,label:ui("Início de evento de falha"),
-      description:e.classification,
-    });
-    if (e.endedAt) entries.push({
-      id:"failure-end-"+e.id,at:e.endedAt,label:ui("Fim do evento de falha"),
-      description:e.classification,
-    });
-  }
-  return entries
-    .filter(e=>Number.isFinite(Date.parse(e.at)))
-    .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at) || a.id.localeCompare(b.id));
+const CLASSIFICATION_LABELS: Record<string, string> = {
+  mechanical_failure: "Falha mecânica",
+  electrical_failure: "Falha elétrica",
+};
+const IMPACT_SOURCE_LABELS: Record<string, string> = {
+  call_opened_stopped: "Parada registrada na abertura",
+};
+const AUDIT_RESULT_LABELS: Record<string, string> = {
+  success: "Concluído",
+  failure: "Falhou",
+  denied: "Negado",
+};
+
+function validDuration(seconds: number | null | undefined) {
+  return typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0
+    ? formatBreakdownDuration(seconds) : null;
 }
 
 function TechnicianRow({
@@ -217,16 +176,16 @@ function TechnicianTotals({call}:{call:GlobalHistoryCallDetail}) {
                   {ui("Total parcial: há sessões sem duração comprovada.")}
                 </p>
               )}
-              <div className="mt-4 border-t border-border pt-3">
-                <p className="text-xs font-semibold text-muted-foreground">
-                  {ui("Sessões detalhadas")}
-                </p>
+              <details className="mt-3 border-t border-border pt-3">
+                <summary className="cursor-pointer text-xs font-semibold text-primary">
+                  {ui("Consultar sessões detalhadas")} ({(sessionsByTechnician.get(row.key) ?? []).length})
+                </summary>
                 <ol aria-label={ui("Sessões detalhadas")} className="mt-2 grid min-w-0 gap-3 xl:grid-cols-2">
                   {(sessionsByTechnician.get(row.key) ?? []).map((session, index) => (
                     <TechnicianRow key={session.id} session={session} position={index + 1} />
                   ))}
                 </ol>
-              </div>
+              </details>
             </li>
           ))}
         </ul>
@@ -291,7 +250,11 @@ function OperationalImpact({call}:{call:GlobalHistoryCallDetail}) {
         <div className="text-xs text-muted-foreground">{ui("Parada atribuída ao chamado")}</div>
         <strong className="font-mono text-xl tabular-nums">{showMinutes(stopped)}</strong>
       </div>
-      <dl className="mt-3 grid gap-2 sm:grid-cols-2">
+      {breakdown && <details className="mt-3 rounded-lg border border-border bg-muted/10 p-3">
+        <summary className="cursor-pointer text-xs font-bold">
+          {ui("Detalhar impacto por período de produção")}
+        </summary>
+        <dl className="mt-3 grid gap-2 sm:grid-cols-2">
         {categories.map(item => <div key={item.label}
           className="rounded-lg border border-border bg-background p-3">
           <dt className="text-xs text-muted-foreground">{ui(item.label)}</dt>
@@ -299,7 +262,8 @@ function OperationalImpact({call}:{call:GlobalHistoryCallDetail}) {
             {typeof item.seconds === "number" ? formatBreakdownDuration(item.seconds) : "—"}
           </dd>
         </div>)}
-      </dl>
+        </dl>
+      </details>}
       {!breakdown && <p role="note" className="mt-2 text-xs text-warning">
         {ui("Classificação produtiva indisponível: faltam intervalos completos de programação ou rastreamento confiável da parada. O tempo oficial de parada permanece exibido acima.")}
       </p>}
@@ -315,7 +279,7 @@ function OperationalImpact({call}:{call:GlobalHistoryCallDetail}) {
               <strong>{row.durationSeconds !== null && Number.isFinite(row.durationSeconds)
                 ? formatBreakdownDuration(row.durationSeconds!) : "—"}</strong>
             </div>
-            <div className="mt-1 text-muted-foreground">{ui("Origem")}: {row.source}</div>
+            <div className="mt-1 text-muted-foreground" title={row.source}>{ui("Origem")}: {ui(IMPACT_SOURCE_LABELS[row.source] ?? row.source)}</div>
           </li>)}
         </ul>
       </details>}
@@ -327,7 +291,7 @@ function FailureEventRow({event}:{event:GlobalHistoryFailureEvent}) {
   return (
     <li className="rounded-lg border border-border bg-background p-3 text-sm">
       <div className="flex flex-wrap justify-between gap-2">
-        <strong>{event.classification || ui("Falha sem classificação")}</strong>
+        <strong title={event.classification || undefined}>{event.classification ? ui(CLASSIFICATION_LABELS[event.classification] ?? event.classification) : ui("Falha sem classificação")}</strong>
         <span className="text-xs text-muted-foreground">{showInstant(event.startedAt)}</span>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
@@ -343,80 +307,144 @@ function FailureEventRow({event}:{event:GlobalHistoryFailureEvent}) {
 
 export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail}) {
   const durations = [
-    {label:ui("Espera"), value:call.callWaitingMinutes},
-    {label:ui("Atendimento"), value:call.attendanceMinutes},
-    {label:ui("Acompanhamento"), value:call.postMaintenanceMinutes},
-    {label:ui("Tempo total"), value:call.totalCallMinutes},
-    {label:ui("Parada atribuída ao chamado"), value:call.machineStoppedMinutes},
+    { label: "Espera", value: call.callWaitingMinutes, note: "Da abertura ao primeiro atendimento" },
+    { label: "Atendimento", value: call.attendanceMinutes, note: "Tempo técnico registrado" },
+    { label: "Acompanhamento", value: call.postMaintenanceMinutes, note: "Após a manutenção" },
+    { label: "Tempo total", value: call.totalCallMinutes, note: "Da abertura ao fechamento" },
   ];
-  // These are separately stored measures, not mutually exclusive intervals.
-  // Visualize relative magnitudes, but never sum or assert causal KPIs.
-  const max = Math.max(1, ...durations.map(x=>typeof x.value==="number" &&
-    Number.isFinite(x.value) && x.value>0 ? x.value : 0));
-  const timeline = callTimeline(call);
+  const timeline = buildHistoryMilestones(call);
+  const notes = ([
+    ["Informação do operador", call.operatorNote],
+    ["Descrição da falha", call.failureDescription],
+    ["Anotações do chamado", call.notes],
+    ["Motivo do cancelamento", call.cancelReason],
+  ] as const).filter(([, value]) => Boolean(value?.trim()));
   return (
     <div className="space-y-5" aria-label={ui("Registro completo disponível")}>
-      <CallBiParticipationPanel call={call}/>
-      <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Tempos registrados")}>
-        <h3 className="flex items-center gap-2 text-sm font-bold"><Clock3 className="h-4 w-4 text-primary"/>{ui("Tempos registrados")}</h3>
-        <p className="mt-1 text-xs text-muted-foreground">{ui("Barras indicativas dos tempos registrados. Os intervalos podem se sobrepor; não representam soma de KPIs.")}</p>
-        <div className="mt-3 space-y-3">
-          {durations.map(item=><div key={item.label} className="space-y-1">
-            <div className="flex flex-wrap justify-between gap-2 text-xs">
-              <span className="text-muted-foreground">{item.label}</span><strong>{showMinutes(item.value)}</strong>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-              <div className="h-full rounded-full bg-primary" style={{width:
-                typeof item.value==="number" && Number.isFinite(item.value) && item.value>0
-                  ? `${Math.min(100,item.value/max*100)}%` : "0%"}}/>
-            </div>
-          </div>)}
-        </div>
-      </section>
-      <OperationalImpact call={call}/>
       <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Linha do tempo do chamado")}>
-        <h3 className="flex items-center gap-2 text-sm font-bold"><Activity className="h-4 w-4 text-primary"/>{ui("Linha do tempo do chamado")}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-sm font-bold">
+            <Activity className="h-4 w-4 text-primary"/>{ui("Evolução operacional do chamado")}
+          </h3>
+          <span className="text-xs text-muted-foreground">{timeline.length} {ui("marcos registrados")}</span>
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {ui("Ações operacionais e paradas documentadas. Os registros auditáveis e as sessões individuais ficam disponíveis em detalhes, sem repetições aqui.")}
+        </p>
         {timeline.length ? (
-          <ol className="mt-3 space-y-3 border-l-2 border-border pl-4">
-            {timeline.map(event=><li key={event.id} className="relative text-sm">
-              <span className={`absolute -left-[21px] top-1 h-2 w-2 rounded-full ${event.id.startsWith("impact-") ? "bg-danger" : event.id.startsWith("tech-") ? "bg-info" : event.id.startsWith("audit-") ? "bg-warning" : "bg-primary"}`} aria-hidden="true"/>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong>{event.label}</strong><time className="text-xs text-muted-foreground">{showInstant(event.at)}</time>
+          <ol className="mt-4 space-y-4 border-l-2 border-border pl-4">
+            {timeline.map(event => <li key={event.id} className="relative min-w-0 text-sm">
+              <span className={"absolute -left-[21px] top-1 h-2 w-2 rounded-full " + (
+                event.kind.startsWith("impact") ? "bg-danger" :
+                event.kind === "technician" || event.kind === "attended" ? "bg-info" :
+                event.kind === "diagnosis" || event.kind === "cancelled" ? "bg-warning" : "bg-primary"
+              )} aria-hidden="true"/>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <strong className="break-words">{ui(event.label)}</strong>
+                <time dateTime={event.at} className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                  {showInstant(event.at)}
+                </time>
               </div>
               {event.description && <p className="mt-1 break-words text-xs text-muted-foreground">{event.description}</p>}
+              {event.kind === "impact_start" && validDuration(event.durationSeconds) && (
+                <p className="mt-1 text-xs font-semibold text-danger">
+                  {ui("Duração da parada registrada")}: {validDuration(event.durationSeconds)}
+                </p>
+              )}
+              {event.diagnosticChanges && <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                {event.diagnosticChanges.map(change => <li key={change.field}>
+                  <strong>{ui(change.field)}:</strong> {change.previous || ui("Não informado")}
+                  {" → "}{change.next || ui("Não informado")}
+                </li>)}
+              </ul>}
             </li>)}
           </ol>
         ) : <p className="mt-2 text-sm text-muted-foreground">{ui("Nenhum evento com horário válido.")}</p>}
       </section>
+      <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Tempos registrados")}>
+        <h3 className="flex items-center gap-2 text-sm font-bold">
+          <Clock3 className="h-4 w-4 text-primary"/>{ui("Tempos de cada etapa")}
+        </h3>
+        <dl className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {durations.map(item => <div key={item.label} className="rounded-lg border border-border bg-muted/20 p-3">
+            <dt className="text-xs font-semibold text-muted-foreground">{ui(item.label)}</dt>
+            <dd className="mt-1 font-mono text-lg font-black tabular-nums">{showMinutes(item.value)}</dd>
+            <p className="mt-1 text-xs text-muted-foreground">{ui(item.note)}</p>
+          </div>)}
+        </dl>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {ui("Os tempos registrados não são parcelas somáveis. Intervalos podem se sobrepor; sem dado comprovado, exibimos —.")}
+        </p>
+        {typeof call.maintenanceReturnCount === "number" && Number.isFinite(call.maintenanceReturnCount) &&
+          <p className="mt-2 text-xs font-semibold">
+            {ui("Retornos à manutenção registrados")}: {call.maintenanceReturnCount}
+          </p>}
+      </section>
+      <OperationalImpact call={call}/>
       <section className="rounded-xl border border-border bg-card p-4">
         <h3 className="flex items-center gap-2 text-sm font-bold"><Users className="h-4 w-4 text-primary"/>{ui("Participação dos mantenedores")}</h3>
         <TechnicianTotals call={call}/>
       </section>
-      <section className="rounded-xl border border-border bg-card p-4">
-        <h3 className="flex items-center gap-2 text-sm font-bold"><Wrench className="h-4 w-4 text-primary"/>{ui("Eventos de falha vinculados")}</h3>
+      <details className="rounded-xl border border-border bg-card p-4">
+        <summary className="flex cursor-pointer items-center gap-2 text-sm font-bold">
+          <Wrench className="h-4 w-4 text-primary"/>{ui("Eventos de falha vinculados")}
+          <span className="ml-auto text-xs font-normal text-muted-foreground">
+            {call.failureEvents?.length ?? 0} {ui("eventos")}
+          </span>
+        </summary>
         {call.failureEvents?.length ? <ul className="mt-3 space-y-2">
           {call.failureEvents.map(e=><FailureEventRow key={e.id} event={e}/>)}
         </ul> : <p className="mt-2 text-sm text-muted-foreground">{ui("Nenhum evento de falha vinculado a este chamado.")}</p>}
-      </section>
-      <section className="rounded-xl border border-border bg-card p-4">
-        <h3 className="flex items-center gap-2 text-sm font-bold"><FileText className="h-4 w-4 text-primary"/>{ui("Anotações e diagnóstico")}</h3>
+      </details>
+      {notes.length > 0 && <section className="rounded-xl border border-border bg-card p-4">
+        <h3 className="flex items-center gap-2 text-sm font-bold">
+          <FileText className="h-4 w-4 text-primary"/>{ui("Anotações e diagnóstico")}
+        </h3>
         <dl className="mt-3 space-y-3">
-          {([
-            [ui("Informação do operador"),call.operatorNote],
-            [ui("Descrição da falha"),call.failureDescription],
-            [ui("Anotações do chamado"),call.notes],
-            [ui("Motivo do cancelamento"),call.cancelReason],
-          ] as const).map(([label,value])=><div key={label} className="text-sm">
-            <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
-            <dd className="mt-1 whitespace-pre-wrap break-words">{value || "—"}</dd>
+          {notes.map(([label,value]) => <div key={label} className="text-sm">
+            <dt className="text-xs font-semibold text-muted-foreground">{ui(label)}</dt>
+            <dd className="mt-1 whitespace-pre-wrap break-words">{value}</dd>
           </div>)}
         </dl>
-      </section>
-      <p role="note" className="rounded-lg border border-info/40 bg-info/10 p-3 text-xs text-muted-foreground">
-        {ui("A linha do tempo contém apenas eventos vinculados a este chamado e máquina. Eventos administrativos sem vínculo e registros legados ausentes não são inventados.")}
-        {call.auditTruncated && <strong className="mt-1 block text-warning">
+      </section>}
+      <details className="rounded-xl border border-border bg-card p-4">
+        <summary className="flex cursor-pointer items-center gap-2 text-sm font-bold">
+          <ShieldCheck className="h-4 w-4 text-primary"/>{ui("Rastreabilidade e eventos de auditoria")}
+          <span className="ml-auto text-xs font-normal text-muted-foreground">
+            {call.auditEvents?.length ?? 0} {ui("registros")}
+          </span>
+        </summary>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {ui("Os eventos auditados comprovam ações, mas não representam novos atendimentos ou paradas.")}
+        </p>
+        {call.auditEvents?.length ? <ol className="mt-3 space-y-2">
+          {call.auditEvents.map(audit => <li key={audit.id}
+            className="flex flex-wrap items-baseline justify-between gap-3 rounded-lg border border-border p-3 text-xs">
+            <div className="min-w-0">
+              <strong>{ui(AUDIT_LABELS[audit.action] ?? audit.action)}</strong>
+              <p className="mt-1 break-words text-muted-foreground">
+                {[audit.actorName || ui("Ator não informado"), ui(AUDIT_RESULT_LABELS[audit.result] ?? audit.result)].join(" · ")}
+              </p>
+              <code className="mt-1 block break-all text-[11px] text-muted-foreground">{audit.action}</code>
+            </div>
+            <time dateTime={audit.occurredAt} className="tabular-nums text-muted-foreground">
+              {showInstant(audit.occurredAt)}
+            </time>
+          </li>)}
+        </ol> : <p className="mt-2 text-xs text-muted-foreground">{ui("Nenhum evento de auditoria vinculado.")}</p>}
+        {call.auditTruncated && <strong className="mt-3 block text-xs text-warning">
           {ui("Há mais de 200 registros auditáveis. Exibição parcial; consulte a auditoria autorizada para análise integral.")}
         </strong>}
+      </details>
+      <details className="rounded-xl border border-border bg-card p-4">
+        <summary className="cursor-pointer text-sm font-bold">
+          {ui("Critérios e participação nos indicadores do BI")}
+        </summary>
+        <div className="mt-3"><CallBiParticipationPanel call={call}/></div>
+      </details>
+      <p role="note" className="rounded-lg border border-info/40 bg-info/10 p-3 text-xs text-muted-foreground">
+        {ui("A linha do tempo contém apenas eventos vinculados a este chamado e máquina. Eventos administrativos sem vínculo e registros legados ausentes não são inventados.")}
+
       </p>
     </div>
   );

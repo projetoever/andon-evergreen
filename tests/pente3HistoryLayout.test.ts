@@ -23,7 +23,7 @@ test("PENTE 3-B: authorized call card shows criticality, origin, technicians and
   assert.match(page, /CRITICALITY_LABELS\[call\.criticality\]/);
   assert.match(page, /call\.isSystemTest \? ui\("Teste do sistema"\) : ui\("Chamado real"\)/);
   assert.match(page, /call\.technicianNames\?\.join/);
-  assert.match(page, /title=\{call\.id\}/);
+  assert.match(page, /title=\{\x60\$\{ui\("ID"\)\}: \$\{call\.id\}\x60\}/);
   assert.match(page, /getGlobalHistoryCallDetail\(selectedId\)/);
   assert.match(page, /result\?\.items\.some\(item => item\.id === selectedId\)/);
 });

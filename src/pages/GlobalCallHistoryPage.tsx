@@ -49,6 +49,19 @@ const CRITICALITY_LABELS: Record<string, string> = {
   high: "Alta",
   critical: "Crítica",
 };
+const KNOWN_CLASSIFICATIONS: Record<string, string> = {
+  mechanical_failure: "Falha mecânica",
+  electrical_failure: "Falha elétrica",
+};
+function displayClassification(
+  code: string | null,
+  catalog: readonly GlobalHistoryClassificationOption[],
+): string | null {
+  if (!code) return null;
+  const registered = catalog.find(item => item.value === code);
+  return registered?.label || ui(KNOWN_CLASSIFICATIONS[code] ?? code);
+}
+
 const STATUS_VALUES = [
   ["all", "Todos os status"],
   ["open", "Abertos"],
@@ -66,11 +79,12 @@ function formatInstant(value: string | null | undefined): string {
     : ui("Data indisponível");
 }
 
-function SummaryDetail({ call, detail, detailLoading, detailError }: {
+function SummaryDetail({ call, detail, detailLoading, detailError, classificationLabel }: {
   call: GlobalHistoryCallSummary;
   detail: GlobalHistoryCallDetail | null;
   detailLoading: boolean;
   detailError: string;
+  classificationLabel?: string | null;
 }) {
   const line = (label: string, value: string | null | undefined) => (
     <div className="flex min-w-0 flex-wrap justify-between gap-2 border-b border-border/60 py-2 text-sm">
@@ -86,23 +100,27 @@ function SummaryDetail({ call, detail, detailLoading, detailError }: {
           <h2 className="mt-1 text-xl font-black">{call.machine?.name || call.machineId}</h2>
           <p className="break-all text-xs text-muted-foreground">{ui("ID")} {call.id}</p>
         </div>
-        <span className="rounded-lg border border-border bg-muted/40 px-3 py-1 text-xs font-bold">
-          {ui(STATUS_LABELS[call.status] || call.status)}
-        </span>
+        <div className="flex flex-wrap gap-2">
+          <span className="rounded-lg border border-border bg-muted/40 px-3 py-1 text-xs font-bold">
+            {ui(STATUS_LABELS[call.status] || call.status)}
+          </span>
+          <span className="rounded-lg border border-border bg-background px-3 py-1 text-xs">
+            {call.isSystemTest ? ui("Teste do sistema") : ui("Chamado real")}
+          </span>
+        </div>
       </div>
       <dl className="rounded-xl border border-border bg-card px-4 py-2">
-        {line("Máquina", call.machine?.name || call.machineId)}
         {line("Número da OS", call.workOrderNumber)}
         {line("Abertura", formatInstant(call.openedAt))}
-        {line("Finalização", formatInstant(call.finishedAt))}
-        {line("Última movimentação", formatInstant(call.updatedAt))}
+        {call.finishedAt && line("Finalização", formatInstant(call.finishedAt))}
+        {(!call.finishedAt || Math.abs(Date.parse(call.finishedAt) - Date.parse(call.updatedAt)) > 60_000) &&
+          line("Última movimentação", formatInstant(call.updatedAt))}
         {line("Tipo de chamado", call.callReasonSnapshot?.reasonNameSnapshot || call.category)}
         {line("Subcategoria / falha", call.callReasonSnapshot?.optionNameSnapshot || call.subtype)}
-        {line("Classificação", call.failureClassification)}
-        {line("Criticidade", call.criticality)}
-        {line("Mantenedores", call.technicianNames.length
+        {line("Classificação", classificationLabel || call.failureClassification)}
+        {line("Criticidade", ui(CRITICALITY_LABELS[call.criticality] || call.criticality))}
+        {!detail && line("Mantenedores", call.technicianNames.length
           ? call.technicianNames.join(", ") : call.technicianName)}
-        {line("Origem", call.isSystemTest ? "Teste do sistema" : "Chamado real")}
       </dl>
       {detailLoading && <div role="status" className="space-y-3">
         <p className="text-sm text-muted-foreground">{ui("Carregando registro completo do chamado…")}</p>
@@ -610,28 +628,33 @@ export function GlobalCallHistoryPage() {
                 <p role="status" className="p-4 text-sm text-muted-foreground">{ui("Nenhum chamado encontrado para esses filtros.")}</p>
               )}
               {!loading && !error && result?.items.map(call=>(
-                <button key={call.id} type="button" aria-pressed={selectedId===call.id}
+                <button key={call.id} type="button" title={`${ui("ID")}: ${call.id}`} aria-pressed={selectedId===call.id}
                   onClick={() => {setSelectedId(call.id);setMobileDetail(true);}}
                   className={`w-full space-y-2 rounded-lg border px-3 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selectedId===call.id ? "border-primary bg-primary/10" : "border-border bg-background hover:bg-muted/50"}`}>
                   <span className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
                     <span className="flex items-center gap-1 text-primary"><Clock3 className="h-3.5 w-3.5" />{formatInstant(call.openedAt)}</span>
                     <span className="text-muted-foreground">{ui(STATUS_LABELS[call.status] || call.status)}</span>
                   </span>
-                  <span className="block break-words text-sm font-bold">{call.machine?.name || call.machineId} · {call.callReasonSnapshot?.optionNameSnapshot || call.subtype || call.category}</span>
+                  <span className="block break-words text-sm font-bold">
+                     {call.machine?.name || call.machineId}
+                     {" · "}
+                     {call.callReasonSnapshot
+                       ? [call.callReasonSnapshot.optionNameSnapshot, call.callReasonSnapshot.reasonNameSnapshot]
+                           .filter((value, index, parts) => Boolean(value) && parts.indexOf(value) === index)
+                           .join(" / ")
+                       : call.subtype || call.category}
+                   </span>
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                     <span>{ui("OS")} {call.workOrderNumber || "—"}</span>
                     <span aria-hidden="true">·</span>
                     <span>{ui("Criticidade")}: {ui(CRITICALITY_LABELS[call.criticality] || call.criticality)}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{call.failureClassification || ui("Sem classificação")}</span>
+                    <span>{displayClassification(call.failureClassification, classifications) || ui("Sem classificação")}</span>
                   </span>
                   <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                     <span>{call.isSystemTest ? ui("Teste do sistema") : ui("Chamado real")}</span>
                     <span aria-hidden="true">·</span>
                     <span className="min-w-0 truncate">{call.technicianNames?.join(", ") || call.technicianName || ui("Sem mantenedor")}</span>
-                  </span>
-                  <span className="block truncate text-[11px] text-muted-foreground" title={call.id}>
-                    {ui("ID")}: {call.id}
                   </span>
                 </button>
               ))}
@@ -651,7 +674,9 @@ export function GlobalCallHistoryPage() {
             {mobileDetail && <Button variant="outline" className="mb-4 lg:hidden" onClick={()=>setMobileDetail(false)}>
               <ArrowLeft className="mr-1 h-4 w-4" />{ui("Voltar à lista")}
             </Button>}
-            {selected ? <SummaryDetail call={selected} detail={detail?.id===selected.id ? detail : null} detailLoading={detailLoading} detailError={detailError}/> : (
+            {selected ? <SummaryDetail call={selected} detail={detail?.id===selected.id ? detail : null}
+                detailLoading={detailLoading} detailError={detailError}
+                classificationLabel={displayClassification(selected.failureClassification, classifications)}/> : (
               <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-center text-muted-foreground">
                 <Wrench className="h-9 w-9" />
                 <p className="text-sm">{ui("Selecione uma ocorrência na lista para consultar os detalhes disponíveis.")}</p>
