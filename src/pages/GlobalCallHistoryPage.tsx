@@ -639,8 +639,9 @@ export function GlobalCallHistoryPage() {
                      {call.machine?.name || call.machineId}
                      {" · "}
                      {call.callReasonSnapshot
-                       ? [call.callReasonSnapshot.reasonNameSnapshot, call.callReasonSnapshot.optionNameSnapshot]
-                           .filter(Boolean).join(" / ")
+                       ? [call.callReasonSnapshot.optionNameSnapshot, call.callReasonSnapshot.reasonNameSnapshot]
+                           .filter((value, index, parts) => Boolean(value) && parts.indexOf(value) === index)
+                           .join(" / ")
                        : call.subtype || call.category}
                    </span>
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
