@@ -289,35 +289,33 @@ function FailureEventRow({event}:{event:GlobalHistoryFailureEvent}) {
 
 export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail}) {
   const durations = [
-    {label:ui("Espera"), value:call.callWaitingMinutes},
-    {label:ui("Atendimento"), value:call.attendanceMinutes},
-    {label:ui("Acompanhamento"), value:call.postMaintenanceMinutes},
-    {label:ui("Tempo total"), value:call.totalCallMinutes},
-    {label:ui("Parada atribuída ao chamado"), value:call.machineStoppedMinutes},
+    { label: "Espera", value: call.callWaitingMinutes, note: "Da abertura ao primeiro atendimento" },
+    { label: "Atendimento", value: call.attendanceMinutes, note: "Tempo técnico registrado" },
+    { label: "Acompanhamento", value: call.postMaintenanceMinutes, note: "Após a manutenção" },
+    { label: "Tempo total", value: call.totalCallMinutes, note: "Da abertura ao fechamento" },
   ];
-  // These are separately stored measures, not mutually exclusive intervals.
-  // Visualize relative magnitudes, but never sum or assert causal KPIs.
-  const max = Math.max(1, ...durations.map(x=>typeof x.value==="number" &&
-    Number.isFinite(x.value) && x.value>0 ? x.value : 0));
   const timeline = buildHistoryMilestones(call);
   return (
     <div className="space-y-5" aria-label={ui("Registro completo disponível")}>
       <CallBiParticipationPanel call={call}/>
       <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Tempos registrados")}>
-        <h3 className="flex items-center gap-2 text-sm font-bold"><Clock3 className="h-4 w-4 text-primary"/>{ui("Tempos registrados")}</h3>
-        <p className="mt-1 text-xs text-muted-foreground">{ui("Barras indicativas dos tempos registrados. Os intervalos podem se sobrepor; não representam soma de KPIs.")}</p>
-        <div className="mt-3 space-y-3">
-          {durations.map(item=><div key={item.label} className="space-y-1">
-            <div className="flex flex-wrap justify-between gap-2 text-xs">
-              <span className="text-muted-foreground">{item.label}</span><strong>{showMinutes(item.value)}</strong>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-              <div className="h-full rounded-full bg-primary" style={{width:
-                typeof item.value==="number" && Number.isFinite(item.value) && item.value>0
-                  ? `${Math.min(100,item.value/max*100)}%` : "0%"}}/>
-            </div>
+        <h3 className="flex items-center gap-2 text-sm font-bold">
+          <Clock3 className="h-4 w-4 text-primary"/>{ui("Tempos de cada etapa")}
+        </h3>
+        <dl className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {durations.map(item => <div key={item.label} className="rounded-lg border border-border bg-muted/20 p-3">
+            <dt className="text-xs font-semibold text-muted-foreground">{ui(item.label)}</dt>
+            <dd className="mt-1 font-mono text-lg font-black tabular-nums">{showMinutes(item.value)}</dd>
+            <p className="mt-1 text-xs text-muted-foreground">{ui(item.note)}</p>
           </div>)}
-        </div>
+        </dl>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {ui("Os tempos registrados não são parcelas somáveis. Intervalos podem se sobrepor; sem dado comprovado, exibimos —.")}
+        </p>
+        {typeof call.maintenanceReturnCount === "number" && Number.isFinite(call.maintenanceReturnCount) &&
+          <p className="mt-2 text-xs font-semibold">
+            {ui("Retornos à manutenção registrados")}: {call.maintenanceReturnCount}
+          </p>}
       </section>
       <OperationalImpact call={call}/>
       <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Linha do tempo do chamado")}>
