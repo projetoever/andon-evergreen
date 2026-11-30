@@ -59,6 +59,7 @@ test("HIST-04: individual details only load for server-authorized selected calls
     source("../src/services/globalHistoryService.ts"),
     source("../src/components/history/GlobalHistoryDetailSections.tsx"),
   ]);
+  const milestones = await source("../src/utils/globalHistoryTimeline.ts");
   assert.match(page,/getGlobalHistoryCallDetail\(selectedId\)/);
   assert.match(page,/result\?\.items\.some\(item => item\.id === selectedId\)/);
   assert.match(page,/let active = true/);
@@ -68,10 +69,10 @@ test("HIST-04: individual details only load for server-authorized selected calls
   assert.match(panels,/call\.technicianSessions/);
   assert.match(panels,/call\.failureEvents/);
   assert.match(panels,/call\.machineStoppedMinutes/);
-  assert.match(panels,/call\.attendedAt/);
+  assert.match(milestones,/call\.attendedAt/);
   assert.match(panels,/A linha do tempo contém apenas eventos vinculados/);
   assert.match(panels,/call\.auditEvents/);
-  assert.match(panels,/call\.diagnosisAudits/);
+  assert.match(milestones,/call\.diagnosisAudits/);
   assert.match(panels,/call\.auditTruncated/);
   assert.doesNotMatch(panels,/(?:eval\(|dangerouslySetInnerHTML)/);
 });
