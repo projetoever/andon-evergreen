@@ -111,6 +111,6 @@ test("PENTE 3-H: UI retains full authorized audit, impacts, breakdowns and analy
   assert(detail.indexOf('aria-label={ui("Linha do tempo do chamado")}') <
     detail.indexOf('aria-label={ui("Tempos registrados")}'));
   assert.match(page,/call\.callReasonSnapshot\.reasonNameSnapshot/);
-  assert.match(page,/classifications\.find\(item => item\.value === call\.failureClassification\)/);
+  assert.match(page,/displayClassification\(call\.failureClassification, classifications\)/);
   assert.match(page,/getAuditedGlobalHistoryExport\(requested\)/);
 });
