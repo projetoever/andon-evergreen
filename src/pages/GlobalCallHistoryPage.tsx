@@ -66,11 +66,12 @@ function formatInstant(value: string | null | undefined): string {
     : ui("Data indisponível");
 }
 
-function SummaryDetail({ call, detail, detailLoading, detailError }: {
+function SummaryDetail({ call, detail, detailLoading, detailError, classificationLabel }: {
   call: GlobalHistoryCallSummary;
   detail: GlobalHistoryCallDetail | null;
   detailLoading: boolean;
   detailError: string;
+  classificationLabel?: string | null;
 }) {
   const line = (label: string, value: string | null | undefined) => (
     <div className="flex min-w-0 flex-wrap justify-between gap-2 border-b border-border/60 py-2 text-sm">
@@ -86,23 +87,27 @@ function SummaryDetail({ call, detail, detailLoading, detailError }: {
           <h2 className="mt-1 text-xl font-black">{call.machine?.name || call.machineId}</h2>
           <p className="break-all text-xs text-muted-foreground">{ui("ID")} {call.id}</p>
         </div>
-        <span className="rounded-lg border border-border bg-muted/40 px-3 py-1 text-xs font-bold">
-          {ui(STATUS_LABELS[call.status] || call.status)}
-        </span>
+        <div className="flex flex-wrap gap-2">
+          <span className="rounded-lg border border-border bg-muted/40 px-3 py-1 text-xs font-bold">
+            {ui(STATUS_LABELS[call.status] || call.status)}
+          </span>
+          <span className="rounded-lg border border-border bg-background px-3 py-1 text-xs">
+            {call.isSystemTest ? ui("Teste do sistema") : ui("Chamado real")}
+          </span>
+        </div>
       </div>
       <dl className="rounded-xl border border-border bg-card px-4 py-2">
-        {line("Máquina", call.machine?.name || call.machineId)}
         {line("Número da OS", call.workOrderNumber)}
         {line("Abertura", formatInstant(call.openedAt))}
-        {line("Finalização", formatInstant(call.finishedAt))}
-        {line("Última movimentação", formatInstant(call.updatedAt))}
+        {call.finishedAt && line("Finalização", formatInstant(call.finishedAt))}
+        {(!call.finishedAt || Math.abs(Date.parse(call.finishedAt) - Date.parse(call.updatedAt)) > 60_000) &&
+          line("Última movimentação", formatInstant(call.updatedAt))}
         {line("Tipo de chamado", call.callReasonSnapshot?.reasonNameSnapshot || call.category)}
         {line("Subcategoria / falha", call.callReasonSnapshot?.optionNameSnapshot || call.subtype)}
-        {line("Classificação", call.failureClassification)}
-        {line("Criticidade", call.criticality)}
-        {line("Mantenedores", call.technicianNames.length
+        {line("Classificação", classificationLabel || call.failureClassification)}
+        {line("Criticidade", ui(CRITICALITY_LABELS[call.criticality] || call.criticality))}
+        {!detail && line("Mantenedores", call.technicianNames.length
           ? call.technicianNames.join(", ") : call.technicianName)}
-        {line("Origem", call.isSystemTest ? "Teste do sistema" : "Chamado real")}
       </dl>
       {detailLoading && <div role="status" className="space-y-3">
         <p className="text-sm text-muted-foreground">{ui("Carregando registro completo do chamado…")}</p>
@@ -651,7 +656,9 @@ export function GlobalCallHistoryPage() {
             {mobileDetail && <Button variant="outline" className="mb-4 lg:hidden" onClick={()=>setMobileDetail(false)}>
               <ArrowLeft className="mr-1 h-4 w-4" />{ui("Voltar à lista")}
             </Button>}
-            {selected ? <SummaryDetail call={selected} detail={detail?.id===selected.id ? detail : null} detailLoading={detailLoading} detailError={detailError}/> : (
+            {selected ? <SummaryDetail call={selected} detail={detail?.id===selected.id ? detail : null}
+                detailLoading={detailLoading} detailError={detailError}
+                classificationLabel={classifications.find(item => item.value === selected.failureClassification)?.label}/> : (
               <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-center text-muted-foreground">
                 <Wrench className="h-9 w-9" />
                 <p className="text-sm">{ui("Selecione uma ocorrência na lista para consultar os detalhes disponíveis.")}</p>
