@@ -172,7 +172,7 @@ function TechnicianTotals({call}:{call:GlobalHistoryCallDetail}) {
                     <TechnicianRow key={session.id} session={session} position={index + 1} />
                   ))}
                 </ol>
-              </div>
+              </details>
             </li>
           ))}
         </ul>
