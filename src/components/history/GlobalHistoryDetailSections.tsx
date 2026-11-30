@@ -163,10 +163,10 @@ function TechnicianTotals({call}:{call:GlobalHistoryCallDetail}) {
                   {ui("Total parcial: há sessões sem duração comprovada.")}
                 </p>
               )}
-              <div className="mt-4 border-t border-border pt-3">
-                <p className="text-xs font-semibold text-muted-foreground">
-                  {ui("Sessões detalhadas")}
-                </p>
+              <details className="mt-3 border-t border-border pt-3">
+                <summary className="cursor-pointer text-xs font-semibold text-primary">
+                  {ui("Consultar sessões detalhadas")} ({(sessionsByTechnician.get(row.key) ?? []).length})
+                </summary>
                 <ol aria-label={ui("Sessões detalhadas")} className="mt-2 grid min-w-0 gap-3 xl:grid-cols-2">
                   {(sessionsByTechnician.get(row.key) ?? []).map((session, index) => (
                     <TechnicianRow key={session.id} session={session} position={index + 1} />
@@ -237,7 +237,11 @@ function OperationalImpact({call}:{call:GlobalHistoryCallDetail}) {
         <div className="text-xs text-muted-foreground">{ui("Parada atribuída ao chamado")}</div>
         <strong className="font-mono text-xl tabular-nums">{showMinutes(stopped)}</strong>
       </div>
-      <dl className="mt-3 grid gap-2 sm:grid-cols-2">
+      {breakdown && <details className="mt-3 rounded-lg border border-border bg-muted/10 p-3">
+        <summary className="cursor-pointer text-xs font-bold">
+          {ui("Detalhar impacto por período de produção")}
+        </summary>
+        <dl className="mt-3 grid gap-2 sm:grid-cols-2">
         {categories.map(item => <div key={item.label}
           className="rounded-lg border border-border bg-background p-3">
           <dt className="text-xs text-muted-foreground">{ui(item.label)}</dt>
@@ -245,7 +249,8 @@ function OperationalImpact({call}:{call:GlobalHistoryCallDetail}) {
             {typeof item.seconds === "number" ? formatBreakdownDuration(item.seconds) : "—"}
           </dd>
         </div>)}
-      </dl>
+        </dl>
+      </details>}
       {!breakdown && <p role="note" className="mt-2 text-xs text-warning">
         {ui("Classificação produtiva indisponível: faltam intervalos completos de programação ou rastreamento confiável da parada. O tempo oficial de parada permanece exibido acima.")}
       </p>}
