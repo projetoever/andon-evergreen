@@ -4,13 +4,14 @@ import type {
   GlobalHistoryFailureEvent,
   GlobalHistoryTechnicianSession,
 } from "@/services/globalHistoryService";
-import { Activity, Clock3, FileText, Gauge, Users, Wrench } from "lucide-react";
+import { Activity, Clock3, FileText, Gauge, ShieldCheck, Users, Wrench } from "lucide-react";
 import {
   historicalCallImpact, historySessionMinutes, historyTechnicianTotals,
 } from "@/utils/globalHistoryDetailMetrics";
 import { formatBreakdownDuration } from "@/utils/timeBreakdownUtils";
 import { CallBiParticipationPanel } from "@/components/history/CallBiParticipationPanel";
 import { formatSessionEndReason } from "@/utils/technicianDisplayUtils";
+import { buildHistoryMilestones } from "@/utils/globalHistoryTimeline";
 
 function showInstant(value?: string | null) {
   if (!value) return "—";
@@ -26,75 +27,20 @@ function showMinutes(value?: number | null) {
     : "—";
 }
 
-type EventLine = {
-  id: string;
-  at: string;
-  label: string;
-  description?: string | null;
+const AUDIT_LABELS: Record<string, string> = {
+  "calls.open": "Abertura confirmada",
+  "calls.attend": "Atendimento confirmado",
+  "calls.finishMaintenance": "Conclusão da manutenção confirmada",
+  "calls.finish": "Finalização confirmada",
+  "calls.cancel": "Cancelamento confirmado",
+  "calls.returnToMaintenance": "Retorno à manutenção",
+  "calls.technicianAdd": "Inclusão de mantenedor",
+  "calls.technicianEnd": "Saída de mantenedor",
 };
 
-function callTimeline(call: GlobalHistoryCallDetail): EventLine[] {
-  const entries: EventLine[] = [{ id: "opened", at: call.openedAt, label: ui("Abertura do chamado") }];
-  if (call.attendedAt)
-    entries.push({ id:"attended", at:call.attendedAt, label:ui("Início do atendimento") });
-  if (call.maintenanceCompletedAt)
-    entries.push({ id:"maintenance", at:call.maintenanceCompletedAt, label:ui("Conclusão da manutenção") });
-  if (call.finishedAt)
-    entries.push({ id:"finished", at:call.finishedAt, label:ui("Encerramento ou cancelamento") });
-  for (const s of call.technicianSessions || []) {
-    if (s.startedAt) entries.push({
-      id:"tech-start-"+s.id,at:s.startedAt,label:ui("Entrada de mantenedor"),
-      description:s.technicianName,
-    });
-    if (s.endedAt) entries.push({
-      id:"tech-end-"+s.id,at:s.endedAt,label:ui("Saída de mantenedor"),
-      description:s.technicianName,
-    });
-  }
-  for (const audit of call.auditEvents || []) {
-    entries.push({ id: "audit-"+audit.id, at: audit.occurredAt,
-      label: ui("Evento auditado") + ": " + audit.action,
-      description: [audit.actorName, audit.result].filter(Boolean).join(" · ") });
-  }
-  for (const diagnosis of call.diagnosisAudits || []) {
-    const changes = [
-      diagnosis.previousClassification !== diagnosis.newClassification ? ui("Classificação") : null,
-      diagnosis.previousResponsibility !== diagnosis.newResponsibility ? ui("Responsabilidade") : null,
-      diagnosis.previousDisposition !== diagnosis.newDisposition ? ui("Política analítica") : null,
-    ].filter(Boolean);
-    entries.push({ id: "diagnosis-"+diagnosis.id, at: diagnosis.createdAt,
-      label: ui("Revisão de diagnóstico registrada"),
-      description: [diagnosis.technicianName, changes.join(", ")].filter(Boolean).join(" · ") });
-  }
-  // Machine-stop impacts are a distinct time series; display raw timestamps
-  // and source without merging them into attendance or total call durations.
-  for (const interval of call.impactIntervals || []) {
-    if (interval.startedAt) entries.push({
-      id: "impact-start-" + interval.id,
-      at: interval.startedAt,
-      label: ui("Início de impacto de parada"),
-      description: interval.source,
-    });
-    if (interval.endedAt) entries.push({
-      id: "impact-end-" + interval.id,
-      at: interval.endedAt,
-      label: ui("Fim de impacto de parada"),
-      description: interval.source,
-    });
-  }
-  for (const e of call.failureEvents || []) {
-    entries.push({
-      id:"failure-start-"+e.id,at:e.startedAt,label:ui("Início de evento de falha"),
-      description:e.classification,
-    });
-    if (e.endedAt) entries.push({
-      id:"failure-end-"+e.id,at:e.endedAt,label:ui("Fim do evento de falha"),
-      description:e.classification,
-    });
-  }
-  return entries
-    .filter(e=>Number.isFinite(Date.parse(e.at)))
-    .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at) || a.id.localeCompare(b.id));
+function validDuration(seconds: number | null | undefined) {
+  return typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0
+    ? formatBreakdownDuration(seconds) : null;
 }
 
 function TechnicianRow({
@@ -353,7 +299,7 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
   // Visualize relative magnitudes, but never sum or assert causal KPIs.
   const max = Math.max(1, ...durations.map(x=>typeof x.value==="number" &&
     Number.isFinite(x.value) && x.value>0 ? x.value : 0));
-  const timeline = callTimeline(call);
+  const timeline = buildHistoryMilestones(call);
   return (
     <div className="space-y-5" aria-label={ui("Registro completo disponível")}>
       <CallBiParticipationPanel call={call}/>
