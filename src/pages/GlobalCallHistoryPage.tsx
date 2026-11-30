@@ -49,6 +49,19 @@ const CRITICALITY_LABELS: Record<string, string> = {
   high: "Alta",
   critical: "Crítica",
 };
+const KNOWN_CLASSIFICATIONS: Record<string, string> = {
+  mechanical_failure: "Falha mecânica",
+  electrical_failure: "Falha elétrica",
+};
+function displayClassification(
+  code: string | null,
+  catalog: readonly GlobalHistoryClassificationOption[],
+): string | null {
+  if (!code) return null;
+  const registered = catalog.find(item => item.value === code);
+  return registered?.label || ui(KNOWN_CLASSIFICATIONS[code] ?? code);
+}
+
 const STATUS_VALUES = [
   ["all", "Todos os status"],
   ["open", "Abertos"],
@@ -635,7 +648,7 @@ export function GlobalCallHistoryPage() {
                     <span aria-hidden="true">·</span>
                     <span>{ui("Criticidade")}: {ui(CRITICALITY_LABELS[call.criticality] || call.criticality)}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{classifications.find(item => item.value === call.failureClassification)?.label || call.failureClassification || ui("Sem classificação")}</span>
+                    <span>{displayClassification(call.failureClassification, classifications) || ui("Sem classificação")}</span>
                   </span>
                   <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                     <span>{call.isSystemTest ? ui("Teste do sistema") : ui("Chamado real")}</span>
@@ -662,7 +675,7 @@ export function GlobalCallHistoryPage() {
             </Button>}
             {selected ? <SummaryDetail call={selected} detail={detail?.id===selected.id ? detail : null}
                 detailLoading={detailLoading} detailError={detailError}
-                classificationLabel={classifications.find(item => item.value === selected.failureClassification)?.label}/> : (
+                classificationLabel={displayClassification(selected.failureClassification, classifications)}/> : (
               <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-center text-muted-foreground">
                 <Wrench className="h-9 w-9" />
                 <p className="text-sm">{ui("Selecione uma ocorrência na lista para consultar os detalhes disponíveis.")}</p>
