@@ -2,7 +2,7 @@
 
 ## Atualização de referência de repositório — 30/11/2026
 
-- **Último commit da `main` auditado nesta revisão:** `11dc9092435c77f909f43b196c11666b699c7f87`, incorporando correção de token CSRF na edição de máquinas (PENTE 5-B). A alteração anterior na `main`, `11bb5a557dfa…`, integrou o botão de salvar no cadastro de máquinas.
+- **Último commit da `main` auditado nesta revisão:** `8520adbc07671984785dea45f5c86b29ecba4111`, incorporando refinamento de História Global e linha do tempo operacional (PENTE 3-H). O commit anterior, `11dc9092435c77f909f43b196c11666b699c7f87`, corrigiu o token CSRF na edição de máquinas (PENTE 5-B); `11bb5a557dfa3f3208f82dcd1a019d967d1e1270` havia integrado o botão de salvar no cadastro de máquinas. A versão instalada no notebook/servidor segue não verificada por esta revisão.
 - **Marco documental M1:** integrado por squash na [PR #657](https://github.com/projetoever/andon-evergreen/pull/657), commit `630737c559cb93f6283eb77d9c1b77d66b731c54`.
 - **Fase 4 documental:** [PR #658](https://github.com/projetoever/andon-evergreen/pull/658) em *draft*, com CI verde no seu HEAD `d8e297c685973881a82085e4d66794b5d1bf83f7`; ainda não mesclada na data desta revisão.
 - **Versão do manifesto da aplicação:** `1.0.0-pilot.3` (canal piloto), não promovida automaticamente porque a `main` recebeu commits. Nem o SHA do servidor industrial nem o do notebook foi verificado por esta atualização editorial.
