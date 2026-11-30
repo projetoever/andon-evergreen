@@ -73,7 +73,7 @@ export function buildHistoryMilestones(call: GlobalHistoryCallDetail): HistoryMi
     laterStarts.set(session.startedAt, participants);
   }
   for (const [at, names] of laterStarts) put({
-    id: "technician-" + at, kind: "technician", at, label: "Entrada de mantenedor adicional",
+    id: "technician-" + at, kind: "technician", at, label: "Entrada de mantenedor",
     description: names.join(", "),
   });
 
