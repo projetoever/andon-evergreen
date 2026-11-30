@@ -95,6 +95,20 @@ test("PENTE 3-H: no missing duration is invented and cancellation remains distin
   assert(!events.some(x=>x.kind==="attended"||x.kind==="maintenance"));
 });
 
+test("PENTE 3-H: first documented technician is not called additional when initial attendance is missing", () => {
+  const events = buildHistoryMilestones(fixture({
+    attendedAt: null,
+    technicianSessions: [{
+      id: "legacy", technicianName: "Ana", phase: "maintenance",
+      startedAt: "2026-11-25T13:00:00Z", endedAt: null,
+    }],
+  }));
+  const tech = events.filter(event => event.kind === "technician");
+  assert.equal(tech.length, 1);
+  assert.equal(tech[0].label, "Entrada de mantenedor");
+  assert.equal(tech[0].description, "Ana");
+});
+
 test("PENTE 3-H: UI retains full authorized audit, impacts, breakdowns and analyst detail", async () => {
   const [page, detail] = await Promise.all([
     readFile(new URL("../src/pages/GlobalCallHistoryPage.tsx", import.meta.url),"utf8"),
