@@ -1119,5 +1119,11 @@
   ["Fim de falha registrada","Recorded failure ended","已記錄故障結束"],
   ["Diagnóstico revisado","Diagnosis revised","診斷已修訂"],
   ["Chamado cancelado","Call cancelled","呼叫已取消"],
-  ["Chamado finalizado","Call closed","呼叫已結案"]
+  ["Chamado finalizado","Call closed","呼叫已結案"],
+  ["Falha mecânica","Mechanical failure","機械故障"],
+  ["Falha elétrica","Electrical failure","電氣故障"],
+  ["Parada registrada na abertura","Stop registered when the call opened","呼叫開啟時記錄的停機"],
+  ["Concluído","Completed","已完成"],
+  ["Falhou","Failed","失敗"],
+  ["Negado","Denied","已拒絕"]
 ]
