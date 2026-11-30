@@ -1,5 +1,10 @@
 # Documentação oficial — ANDON Web Industrial
 
+## Apresentação do produto e portfólio
+
+Para uma visão inicial adequada a clientes, engenheiros e recrutadores, comece por [README do produto](../README.md), [Estudo de caso de engenharia (PT-BR)](PORTFOLIO_ESTUDO_DE_CASO.md) ou [Engineering case study (EN)](PORTFOLIO_CASE_STUDY_EN.md). O [checklist de apresentação pública](PORTFOLIO_PUBLICACAO_GITHUB.md) separa o trabalho editorial da licença, dos direitos de imagem e da atribuição de contribuições individuais. Informações técnicas antigas permanecem em [README técnico histórico](README_TECNICO_HISTORICO_20261130.md).
+
+
 **Entrada recomendada para documentação.** Esta página organiza a consulta sem alterar a localização de 190+ registros históricos, preservando links de issues e PRs. O estado corrente do produto é confirmado pelo SHA da `main`, não pelo nome de um arquivo antigo.
 
 ## 1. Primeira leitura — base vigente

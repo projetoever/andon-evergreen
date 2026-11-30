@@ -1,400 +1,112 @@
 # ANDON Web Industrial
 
-> Gestão visual, resposta rápida e rastreabilidade para o chão de fábrica.
+**Gestão visual de ocorrências industriais, atendimento de manutenção e indicadores confiáveis.**
 
-O **ANDON Web Industrial** é uma plataforma local para conectar operação, manutenção e liderança em torno do mesmo fluxo de atendimento. O sistema transforma ocorrências de máquina em chamados rastreáveis, acompanha a atuação técnica em tempo real e preserva o histórico necessário para análise, melhoria contínua e tomada de decisão.
+Plataforma web para acompanhar máquinas, organizar chamados de operação e manutenção, registrar o atendimento de múltiplos técnicos e transformar o histórico em informação para decisão. A arquitetura combina interface responsiva, API, banco relacional e implantação controlada em rede local.
 
-A solução foi desenhada para ambientes industriais que precisam de implantação controlada, funcionamento na rede interna e domínio sobre seus próprios dados — sem depender de uma nuvem externa para a operação diária.
+**English:** Industrial Andon and maintenance workflow platform built with React, TypeScript, Fastify, Prisma and PostgreSQL. A technical case study in shop-floor operations, access control, traceability, reliability analytics and Windows-based deployment.
 
-## Documentação — acesso rápido e padrão editorial
+**Estado público do projeto:** piloto em evolução. O repositório demonstra arquitetura, funcionalidades e testes automatizados; **não representa certificação, implantação fabril homologada, SLA ou autorização de distribuição comercial**.
 
-A consulta recomendada começa pelo [Índice oficial da documentação](docs/README.md), segue para a [Biblioteca do marco M1](docs/entregavel/README.md) e utiliza o [Padrão editorial e modelos](docs/entregavel/PADRAO_EDITORIAL_M1.md) para relatórios e manuais. Os registros históricos de REFINE/PENTE/SEC04 continuam preservados e navegáveis pelo [índice histórico](docs/ARQUIVO_HISTORICO.md). O marco M1 ainda é de **pré-entrega documental**: não declarar homologação industrial, licença comercial ou implantação com base na existência de documentos.
+[**Conheça o estudo de caso**](docs/PORTFOLIO_ESTUDO_DE_CASO.md) · [**English case study**](docs/PORTFOLIO_CASE_STUDY_EN.md) · [**Documentação técnica**](docs/README.md) · [**Plano de homologação**](docs/DOC1_HOMOLOGACAO_GUIADA_20261125.md)
 
-## Marco documental — 25/11/2026
+## O problema que o projeto aborda
 
-O marco técnico **DOC 1** consolida os refinamentos REFINE 23, PENTE 1–6 e MOB 1 em [registro de baseline](docs/DOC1_MARCO_20261125.md), [matriz funcional e casos de homologação](docs/DOC1_MATRIZ_FUNCIONAL_20261125.md) e [plano de manuais/entregável](docs/DOC1_PLANO_ENTREGAVEL_20261125.md). A revisão partiu de `main@6018335c6f085757a0fd35faed8a2893f4f03e0a` e da versão do instalador `1.0.0-pilot.3`.
+No chão de fábrica, ocorrências técnicas exigem rapidez, comunicação clara e histórico confiável. Sem um fluxo unificado, é difícil saber **qual máquina precisa de atendimento, quem está atuando, há quanto tempo e se a produção foi efetivamente impactada**.
 
-**Nota de maturidade:** código mesclado e CI aprovada não significam homologação funcional no notebook, ensaio em Android/iOS nem implantação industrial. Trechos históricos abaixo devem ser lidos com essa distinção; o [Estado Atual](docs/ESTADO_ATUAL.md) contém a síntese atualizada. A documentação comercial e o pacote de código ainda dependem de congelamento de SHA, validação e direitos de distribuição.
+O ANDON Web Industrial organiza essas informações para operação, manutenção, liderança e administração, com regras explícitas de acesso, rastreabilidade e interpretação dos dados.
 
-## Biblioteca técnica DOC 1 — fase 2
+## Visão dos módulos
 
-Além do [marco documental](docs/DOC1_MARCO_20261125.md), os registros atualizados incluem [arquitetura vigente](docs/ARQUITETURA.md), [autorização, grants e rotas](docs/DOC1_AUTORIZACAO_MODULOS_20261125.md), [homologação por cenário](docs/DOC1_HOMOLOGACAO_GUIADA_20261125.md), [biblioteca de manuais planejados](docs/DOC1_MANUAIS_MODULOS_ESCOPO_EDITORIAL_20261125.md) e [instalação controlada](docs/INSTALACAO.md). Materiais documentais em revisão de PR não são indicação de homologação ou de autorização para atualização do servidor industrial.
-
-## DOC 1 — Referências de engenharia, fluxos e telas (fase 3)
-
-- [Dicionário de dados — 36 modelos Prisma](docs/DOC1_DICIONARIO_DADOS_20261125.md): conceitos, relacionamentos, histórico e campos sensíveis.
-- [Fluxos de chamados, grupos e múltiplos técnicos](docs/DOC1_FLUXOS_OPERACIONAIS_20261125.md): estados reais, operações HTTP, impacto físico e testes.
-- [Mapa das telas e navegação](docs/DOC1_MAPA_TELAS_NAVEGACAO_20261125.md): rotas efetivas, modo central versus legado, permissões e mobile.
-- [Contratos e interpretação do ANDON BI](docs/DOC1_CONTRATO_BI_20261125.md): coortes, fórmulas, Sem amostra, zero, MTBF provisório e qualidade de dados.
-
-Estes são **registros para engenharia e preparação de manuais**, não evidências de homologação industrial nem contratos de API formalmente publicados.
-
-## Estado oficial
-
-| Item | Estado |
+| Módulo | O que permite fazer |
 |---|---|
-| Produto | ANDON Web Industrial |
-| Release atual | `1.0.0-pilot.3` |
-| Canal | Piloto |
-| Branch oficial | `main` |
-| Frontend produtivo | Modo API obrigatório |
-| Backend | Fastify + Prisma |
-| Banco de dados | PostgreSQL |
-| Implantação do piloto | Windows, com banco em Docker |
-| Operação normal | Local e independente de internet após a instalação |
+| **ANDON** | Visualizar máquinas, estados, setores, grupos de chamados e prioridades na interface operacional |
+| **Atendimento de manutenção** | Registrar OS conforme política, iniciar/encerrar participação de técnicos, acompanhar fases e finalização |
+| **Histórico Global e por máquina** | Consultar a cronologia, filtros, participantes, tempos e impacto de parada |
+| **Prioridades** | Ordenar máquinas de P1 a Pn e administrar condições de produção programada sob autorização |
+| **ANDON BI** | Explorar MTTA, MTTR, MTBF, disponibilidade, downtime, retornos e qualidade dos dados |
+| **Hub e administração** | Navegação por permissões, gestão de usuários/estações, configurações e auditoria |
+| **Mobile / idiomas** | Layout responsivo e apresentação em português, inglês e chinês tradicional |
 
-As funcionalidades entregues abaixo descrevem o estado da `main`. Candidatas em revisão e recursos planejados são identificados separadamente.
+*Escopo descrito a partir do código e da documentação atual. Funcionalidade implementada e CI aprovada não equivalem a teste em navegador/dispositivo real ou aceite de instalação.*
 
-## Desenvolvimento no notebook — HTTPS central nas portas usuais
+## Decisões de engenharia que merecem destaque
 
-O fluxo recomendado para atualizar e testar a `main` **no notebook Windows (não no servidor industrial)** usa um único comando na raiz do repositório:
+- **Rastreabilidade de ponta a ponta:** estados explícitos do chamado, registros de alterações, histórico e identificação das participações.
+- **Múltiplos técnicos sem distorcer indicadores:** as sessões individuais são diferentes do tempo físico de parada da máquina.
+- **BI com critérios verificáveis:** coortes de elegibilidade, dados ausentes, distinção entre **0% observado** e **“Sem amostra”**, filtros e gráficos exploráveis.
+- **Segurança além de esconder botões:** permissões e escopo de acesso tratados também na API; auditoria de ações e exportações.
+- **Integração entre TI e operação industrial:** frontend web, API, PostgreSQL, scripts Windows, Health, backup e testes de regressão.
+- **Documentação como parte do produto:** dicionário de dados, fluxos, matrizes, critérios de homologação e modelos de manual controlados por revisão.
 
-```powershell
-.\ATUALIZAR_NOTEBOOK.ps1
-```
+O [estudo de caso técnico](docs/PORTFOLIO_ESTUDO_DE_CASO.md) relaciona essas decisões com problemas concretos e referências de código, sem divulgar dados de instalações industriais.
 
-A rotina valida o computador, atualiza a `main` sem sobrescrever mudanças locais e abre **`https://localhost:8080/hub`**, com API HTTPS na porta **3001** e banco de homologação exclusivo em **55432**. Na primeira execução, pare a instância antiga que estiver usando 8080/3001 (menu, opção 5) e preserve os dados. O procedimento **não** configura a Evergreen e não conecta equipamentos físicos. O `git pull` isolado não reinicia a aplicação nem ativa HTTPS: use a rotina acima para ambos. Consulte [guia REFINE 6 — notebook 8080/3001](docs/REFINE6_NOTEBOOK_8080_HTTPS_MAIN_20261104.md).
-
-## Hub — evolução em revisão
-
-O [PR #199](https://github.com/projetoever/andon-evergreen/pull/199) entregou a base do Hub na `main`. Esta evolução torna o Hub a entrada de `http://IP:8080/`, move o painel operacional para `/andon`, oculta os módulos não autorizados e adiciona três permissões independentes por estação. Senhas de entrada configuráveis por módulo e a segurança administrativa ficam no Hub; cadastros e regras industriais permanecem no ANDON.
-
-Esta candidata exige a migration aditiva `20261015123000_hub_entry_credentials` e validação antes de implantação. Não representa uma atualização já instalada no piloto. Endereços diretos de BI, Prioridades e máquinas continuam disponíveis conforme a autorização e a exigência de senha.
-
-- [Guia do administrador do Hub](docs/ANDON_HUB_GUIA_ADMINISTRADOR.md)
-- [Entrada, credenciais, compatibilidade e limites da revisão](docs/HUB_ENTRY_MODULE_CREDENTIALS.md)
-- [Histórico da primeira entrega do Hub](docs/HUB_MODULE_ACCESS_STAGE3.md)
-
-## Por que o ANDON
-
-O valor do sistema está em tornar o problema visível, organizar a resposta e transformar cada atendimento em informação útil.
-
-- **Para a operação:** abertura simples de chamados, visão clara do estado das máquinas e acompanhamento do atendimento.
-- **Para a manutenção:** fila organizada, registro de mantenedores, sessões técnicas, histórico do ativo e confirmação precisa da localização da falha.
-- **Para a liderança:** tempos rastreáveis, visão das ocorrências, retornos de manutenção, histórico consolidado e base confiável para indicadores.
-- **Para a empresa:** implantação local, dados sob controle, operação em rede, atualização administrada e arquitetura preparada para expansão.
-
-## Funcionalidades entregues na `1.0.0-pilot.3`
-
-### Perfis de instalação
-
-A instalação limpa permite escolher o conteúdo inicial sem vincular o produto a uma empresa específica:
-
-| Perfil | Conteúdo inicial | Uso recomendado |
-|---|---|---|
-| `empty` | turnos e classificações essenciais, sem máquinas | implantação real com cadastro manual |
-| `starter` | conteúdo essencial e uma máquina genérica | primeiro contato e configuração assistida |
-| `demo` | conteúdo essencial, três máquinas e hierarquia genérica | demonstração funcional sem chamados fictícios |
-
-A camada interna `core` reúne apenas os registros essenciais compartilhados pelos três perfis. Não existe perfil específico da Evergreen. Atualizações e reparações preservam o perfil registrado e nunca executam seed.
-
-### Gestão visual e operação
-
-- painel geral de máquinas;
-- tela individual por máquina;
-- estados independentes de máquina e chamado;
-- modos de produção programada e não programada;
-- abertura de chamados por categoria, subtipo e criticidade;
-- acompanhamento visual do ciclo completo;
-- histórico operacional por máquina.
-
-### Atendimento e manutenção
-
-- início e acompanhamento do atendimento;
-- seleção de múltiplos técnicos;
-- sessões individuais de mantenedores;
-- registro de tempos de espera, atendimento, pós-manutenção e duração total;
-- conclusão técnica e validação pós-manutenção;
-- retorno do chamado à manutenção;
-- contagem de retornos;
-- finalização e cancelamento auditáveis.
-
-### Hierarquia técnica dos ativos
-
-O modelo oficial organiza os ativos em três níveis:
-
-```text
-Máquina
-└── Conjunto ou módulo
-    └── Subconjunto ou equipamento
-```
-
-Conjuntos e subconjuntos possuem códigos, tipos, descrições e estado de ativação. O histórico utiliza referências e snapshots para preservar a informação registrada no momento do chamado.
-
-### Confirmação da localização
-
-A `pilot.2` adiciona uma etapa auditável de confirmação da localização técnica antes do encerramento:
-
-1. a localização informada na abertura permanece preservada;
-2. a manutenção confirma ou corrige conjunto e subconjunto;
-3. uma alteração registra responsável, data, hora e justificativa;
-4. chamados antigos continuam compatíveis por meio da localização original.
-
-Essa separação evita que uma correção posterior apague o contexto original da ocorrência.
-
-### Testes automáticos isolados
-
-O health check pode criar um chamado técnico marcado como `isSystemTest = true`. Esse registro:
-
-- não substitui o estado operacional real da máquina;
-- não ocupa o chamado atual;
-- não interfere no fluxo produtivo;
-- permanece identificado no histórico como **Teste automático**;
-- é excluído dos indicadores operacionais comuns.
-
-### Idiomas da interface
-
-Português do Brasil é o padrão. English e 繁體中文 abrangem Hub, administração, ANDON, atendimento, históricos, prioridades, BI, mensagens conhecidas do sistema e relatórios PDF/CSV. A preferência fica salva no navegador da workstation. O seletor também está disponível no BI e em Prioridades.
-
-Nomes de máquinas, setores, mantenedores, classificações, descrições e observações cadastradas permanecem como foram gravados. Idioma altera a apresentação de datas e números, preservando o fuso operacional e os dados da API. Veja [localização da interface](docs/INTERFACE_LOCALIZATION.md).
-
-## Arquitetura
-
-```mermaid
-flowchart TD
-    K["Terminais e kiosk"] --> F["Frontend React/Vite"]
-    F --> A["API Fastify"]
-    A --> P["Prisma ORM"]
-    P --> D["PostgreSQL"]
-    I["Instalador e runtime Windows"] --> F
-    I --> A
-    I --> D
-```
-
-### Componentes principais
-
-| Camada | Tecnologia | Responsabilidade |
-|---|---|---|
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS, TanStack Router | interface operacional, painel, cadastros, históricos e indicadores |
-| API | Node.js, Fastify, TypeScript | regras de negócio, validações e contratos HTTP |
-| Dados | PostgreSQL, Prisma | persistência centralizada, migrations e relacionamentos |
-| Implantação | PowerShell, tarefas agendadas e Docker | instalação, inicialização, atualização, reparação e banco do piloto |
-| Operação | Google Chrome em modo kiosk | exibição dedicada no servidor ou em terminal remoto |
-
-Em builds de produção, o frontend opera obrigatoriamente pela API. O modo LocalStorage permanece disponível somente para desenvolvimento e não é utilizado como fonte produtiva.
-
-## Fluxo do chamado
+## Arquitetura resumida
 
 ```mermaid
 flowchart LR
-    A["Chamado aberto"] --> B["Em atendimento"]
-    B --> C["Manutenção concluída"]
-    C --> D{"Operação valida?"}
-    D -->|Sim| E["Finalizado"]
-    D -->|Não| B
+  U["Operação · manutenção · liderança"] --> W["Frontend React / TypeScript"]
+  W --> A["API Node.js / Fastify"]
+  A --> O["Prisma ORM"]
+  O --> DB[("PostgreSQL")]
+  W --> M["Hub · ANDON · BI · Histórico · Prioridades"]
+  CI["Testes e CI GitHub Actions"] -.-> W
+  CI -.-> A
+  I["Instalação e suporte Windows"] -.-> A
+  I -.-> DB
 ```
 
-Durante o fluxo, o sistema registra contexto da máquina, localização do ativo, responsáveis, sessões, tempos e mudanças relevantes para auditoria.
+| Camada | Tecnologias principais |
+|---|---|
+| Interface | React 19, TypeScript, Vite, Tailwind CSS, Recharts |
+| Backend | Node.js, Fastify, TypeScript |
+| Persistência | PostgreSQL, Prisma e migrations |
+| Qualidade | GitHub Actions, testes automatizados, verificações de regressão |
+| Implantação controlada | Windows PowerShell, scripts de instalação e suporte, Docker em ambientes previstos |
 
-## Instalação Windows
+[Arquitetura em detalhe](docs/ARQUITETURA.md) · [Contrato de indicadores BI](docs/DOC1_CONTRATO_BI_20261125.md) · [Fluxos operacionais](docs/DOC1_FLUXOS_OPERACIONAIS_20261125.md)
 
-O método oficial utiliza o launcher:
+## Demonstração visual
 
-```text
-ABRIR_MENU_ANDON.bat
-```
+As **capturas reais e sanitizadas** das telas estão sendo preparadas para o conjunto de manuais ilustrados. Elas serão publicadas aqui apenas depois de conferir a versão de interface, o perfil de acesso e a ausência de dados internos. Não utilizamos mockups como se fossem evidência de homologação.
 
-Diretório padrão do produto:
+Enquanto isso, confira o [mapa das telas e navegação](docs/DOC1_MAPA_TELAS_NAVEGACAO_20261125.md) e o [plano de capturas](https://github.com/projetoever/andon-evergreen/pull/658), atualmente em revisão documental.
 
-```text
-C:\web-andon-industrial
-```
+## Documentação para cada público
 
-Repositório local esperado:
+| Público | Comece por |
+|---|---|
+| Gestores e possíveis clientes | [Estudo de caso](docs/PORTFOLIO_ESTUDO_DE_CASO.md), [notas da evolução](docs/entregavel/01_RELEASE_NOTES.md) |
+| Recrutadores e profissionais de tecnologia | [Decisões e competências demonstradas](docs/PORTFOLIO_ESTUDO_DE_CASO.md), [English case study](docs/PORTFOLIO_CASE_STUDY_EN.md) |
+| Engenheiros e desenvolvedores | [Índice técnico](docs/README.md), [modelo de dados](docs/DOC1_DICIONARIO_DADOS_20261125.md), [arquitetura](docs/ARQUITETURA.md) |
+| Operação e manutenção | [Manuais-base de pré-entrega](docs/entregavel/README.md), [fluxos](docs/DOC1_FLUXOS_OPERACIONAIS_20261125.md) |
+| TI e homologação | [Instalação](docs/INSTALACAO.md), [casos de teste](docs/DOC1_HOMOLOGACAO_GUIADA_20261125.md), [termo de aceite](docs/entregavel/20_ACEITE_TERMO_E_FORMULARIOS.md) |
 
-```text
-C:\web-andon-industrial\andon
-```
+O [README técnico anterior](docs/README_TECNICO_HISTORICO_20261130.md) foi preservado como registro histórico; pode descrever condições antigas e **não substitui** o código, o manifesto e a documentação vigente.
 
-O launcher:
+## Qualidade, versão e limites
 
-1. verifica privilégios administrativos;
-2. solicita elevação quando necessário;
-3. valida o instalador oficial dentro do repositório;
-4. sincroniza somente os scripts PowerShell com o instalador externo;
-5. interrompe o processo se a sincronização falhar;
-6. abre o menu operacional atualizado.
+O arquivo [`release-manifest.json`](release-manifest.json) identifica o canal como **`1.0.0-pilot.3`**. O desenvolvimento continua em `main`; um novo commit não significa que aquela versão esteja instalada na fábrica.
 
-O bootstrap oficial `INSTALAR_ANDON_SERVIDOR.ps1` também provisiona o Node.js
-22.23.2 x64 exclusivo do ANDON em:
+As [rotinas de CI](.github/workflows/pr-validate.yml) exercitam build, PostgreSQL e regressões de fluxo, além da compatibilidade do instalador Windows PowerShell 5.1. Elas **não substituem** ensaios de usabilidade, dispositivos físicos, restauração real e aprovação industrial.
 
-```text
-C:\web-andon-industrial\runtime\node
-```
+**Situação de referência:** documentação M1 integrada à `main`; evolução de funções e correções continua. Consulte [estado técnico](docs/ESTADO_ATUAL.md), [histórico de mudanças](https://github.com/projetoever/andon-evergreen/commits/main) e [pull requests](https://github.com/projetoever/andon-evergreen/pulls).
 
-O pacote ZIP vem de `nodejs.org`, tem SHA-256 fixado no instalador e é validado
-antes da ativação. O Node.js global do Windows não é atualizado, removido,
-reconfigurado nem usado pelo runtime do ANDON. O PATH é ajustado somente dentro
-dos processos filhos do ANDON.
+## Explorar ou avaliar tecnicamente
 
-### Capacidades do menu
+- Para examinar a solução, comece pela arquitetura, pelo fluxo do chamado e pelos testes. A leitura do código não requer instalação.
+- Para executar uma cópia isolada, use [instruções técnicas](docs/INSTALACAO.md) e os scripts disponíveis **somente em ambiente autorizado e com dados sintéticos**.
+- Não conecte a instância de avaliação a equipamentos, PLCs, bancos ou redes industriais reais.
+- Questões de manutenção, instalação, licença e uso em cliente exigem avaliação do escopo e autorização específica.
 
-- instalação limpa com PostgreSQL local recomendado;
-- atualização pela `main`, preservando banco e configurações;
-- reparação da instalação;
-- início e parada temporária do ANDON;
-- verificação de saúde;
-- recriação e controle das tarefas automáticas;
-- configuração de IP, rede e PostgreSQL;
-- desinstalação preservando o banco;
-- desinstalação limpa.
+## Autoria, portfólio e direitos
 
-> **Atenção:** instalação limpa, atualização, reparação, desinstalação e restauração são procedimentos diferentes. Faça backup antes de mudanças e não execute instalação limpa sobre um ambiente produtivo existente.
+Este repositório documenta um projeto de engenharia de software aplicado ao contexto industrial da **Ever Green**. Ele pode apoiar a apresentação de **competências e contribuições técnicas comprováveis** em portfólios e processos seletivos; essa apresentação não deve ser confundida com reivindicação de autoria exclusiva, propriedade intelectual ou permissão de comercialização.
 
-As opções de instalação, atualização e reparação precisam de internet. Depois de instalado, o ANDON opera localmente sem depender de acesso externo.
+**Licença:** não há licença de software explicitamente publicada neste repositório na data da revisão editorial. A visibilidade pública do código, por si só, **não concede autorização de copiar, modificar ou redistribuir**. Qualquer uso ou contribuição externa depende de condições definidas pelos titulares dos direitos. Informações e capturas de clientes devem ser divulgadas somente com autorização.
 
-## Endereços e portas
-
-Valores padrão da release:
-
-| Serviço | Endereço local | Porta |
-|---|---|---:|
-| Frontend | `http://127.0.0.1:8080` | `8080` |
-| API | `http://127.0.0.1:3001` | `3001` |
-| PostgreSQL do piloto | `127.0.0.1` | `5432` |
-
-Em clientes da rede:
-
-```text
-http://IP-DO-SERVIDOR:8080
-```
-
-As portas podem ser configuradas. O instalador mantém regras de firewall para frontend e API de acordo com os valores definidos no ambiente.
-
-### Readiness e health check
-
-```text
-GET /health
-GET /health/db
-GET /api/machines?includeInactive=true
-```
-
-O teste completo verifica serviços, banco, leitura da API e um ciclo de escrita isolado da operação.
-
-## Modo kiosk
-
-O servidor pode abrir o Google Chrome em modo kiosk com perfil próprio e tarefas automáticas. Um terminal Windows remoto também pode acessar o frontend pela rede, desde que servidor, API, firewall e CORS estejam configurados corretamente.
-
-O terminal remoto:
-
-- não hospeda o banco;
-- não utiliza LocalStorage como fonte produtiva;
-- depende da disponibilidade do servidor e da rede interna.
-
-O cliente Raspberry Pi ainda não possui evidência suficiente para ser declarado como entregue.
-
-## Desenvolvimento
-
-### Pré-requisitos
-
-- Node.js e npm;
-- PostgreSQL acessível ou Docker;
-- Git;
-- variáveis de ambiente configuradas para frontend e servidor.
-
-### Frontend
-
-```bash
-npm install
-npm run dev
-npm run build
-npm run lint
-```
-
-### Backend
-
-```bash
-cd server
-npm install
-npm run db:generate
-npm run db:migrate
-npm run dev
-```
-
-O reset e o seed do banco são operações destrutivas ou de inicialização. Não os execute em ambiente produtivo sem procedimento aprovado e backup válido. Para desenvolvimento controlado, os comandos explícitos são `npm run db:seed:empty`, `npm run db:seed:starter` e `npm run db:seed:demo` dentro de `server/`.
-
-### Variáveis principais
-
-Frontend:
-
-```dotenv
-VITE_ANDON_DATA_MODE=api
-VITE_ANDON_API_BASE_URL=http://localhost:3001
-```
-
-Servidor:
-
-```dotenv
-PORT=3001
-HOST=0.0.0.0
-DATABASE_URL="postgresql://USUARIO:SENHA@HOST:PORTA/BANCO?schema=public"
-CORS_ORIGINS="http://localhost:8080"
-```
-
-Credenciais produtivas não devem ser versionadas.
-
-## Estrutura do repositório
-
-```text
-.
-├── src/                    # frontend e domínio da interface
-├── server/                 # API Fastify, Prisma e migrations
-├── installer/              # instalação e administração Windows
-├── install-tools/          # ferramentas auxiliares de instalação
-├── scripts/                # runtime, kiosk e rotinas operacionais
-├── docker-compose.yml      # PostgreSQL do ambiente Docker
-├── release-manifest.json   # estado oficial da release
-└── ABRIR_MENU_ANDON.bat    # launcher oficial
-```
-
-## Dados, backup e atualização
-
-- PostgreSQL é a fonte produtiva de dados.
-- Migrations devem ser aplicadas pelo fluxo controlado.
-- Backup é obrigatório antes de implantação ou atualização.
-- Atualizações usam `fetch`, checkout da `main` e `pull --ff-only`.
-- A sincronização atualiza o instalador externo e as ferramentas operacionais.
-- Desinstalar preservando o banco é diferente de executar uma limpeza total.
-
-## Limites atuais
-
-A `1.0.0-pilot.3` não declara como entregues:
-
-- autenticação centralizada;
-- gestão corporativa de usuários;
-- instalador e watchdog próprios para Raspberry Pi;
-- integração produtiva com Node-RED, MQTT, ESP32, sensores ou CLP;
-- manutenção preditiva e análises industriais avançadas.
-
-## Roadmap
-
-### Evoluções posteriores
-
-- documentação e cliente dedicado para Raspberry Pi;
-- integrações com Node-RED e MQTT;
-- comunicação com ESP32, sensores e CLPs;
-- autenticação centralizada e gestão de usuários;
-- indicadores e análises industriais avançadas;
-- manutenção preventiva e preditiva.
-
-## Governança da release
-
-A fonte de verdade segue esta ordem:
-
-1. commit oficial da `main`;
-2. código e migrations;
-3. `release-manifest.json`;
-4. evidência do ambiente instalado;
-5. documentação controlada.
-
-Quando uma instrução antiga contradiz a release atual, prevalecem o código, o manifesto e a evidência validada.
-
-## Posicionamento do produto
-
-O ANDON Web Industrial combina implantação local, interface voltada ao chão de fábrica e rastreabilidade do atendimento técnico. Sua arquitetura permite começar com o fluxo essencial de Andon e evoluir de forma controlada para uma plataforma industrial mais ampla, mantendo os dados, a operação e as decisões sob domínio da empresa.
+[Orientações para publicação e metadados do repositório](docs/PORTFOLIO_PUBLICACAO_GITHUB.md)
 
 ---
 
-**ANDON Web Industrial** — visibilidade para agir, histórico para melhorar.
-
-A metodologia atual do BI, referências e regras de exclusão estão em [BI — metodologia e qualidade](docs/BI_METODOLOGIA_E_QUALIDADE.md).
+**ANDON Web Industrial** — visibilidade para agir, rastreabilidade para aprender e dados para melhorar.
