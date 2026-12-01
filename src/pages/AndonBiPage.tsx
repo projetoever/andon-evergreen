@@ -523,7 +523,7 @@ export function AndonBiPage() {
           </div>
         </header>
 
-        <section className="grid shrink-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 rounded-xl border border-border bg-card p-3">
+        <section className="grid shrink-0 grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2 sm:gap-3 sm:p-3 lg:grid-cols-4">
           <label className="grid min-w-0 gap-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
             {t("Período")}
             <select
@@ -534,7 +534,7 @@ export function AndonBiPage() {
                   period: event.target.value as AndonBiPeriodPreset,
                 }))
               }
-              className="h-9 min-w-0 w-full rounded-md border border-border bg-background px-3 text-xs font-semibold normal-case text-foreground outline-none focus:ring-2 focus:ring-ring"
+              className="h-11 min-w-0 w-full rounded-md border border-border bg-background px-2 text-xs font-semibold normal-case text-foreground outline-none focus:ring-2 focus:ring-ring sm:h-9 sm:px-3"
             >
               {Object.entries(PERIOD_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
@@ -555,7 +555,7 @@ export function AndonBiPage() {
                   machineId: event.target.value,
                 }))
               }
-              className="h-9 min-w-0 w-full rounded-md border border-border bg-background px-3 text-xs font-semibold normal-case text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
+              className="h-11 min-w-0 w-full rounded-md border border-border bg-background px-2 text-xs font-semibold normal-case text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-60 sm:h-9 sm:px-3"
             >
               <option value="">{t("Todas as máquinas")}</option>
               {options.machines.map((machine) => (
@@ -578,7 +578,7 @@ export function AndonBiPage() {
                   subtype: event.target.value,
                 }))
               }
-              className="h-9 min-w-0 w-full rounded-md border border-border bg-background px-3 text-xs font-semibold normal-case text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
+              className="h-11 min-w-0 w-full rounded-md border border-border bg-background px-2 text-xs font-semibold normal-case text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-60 sm:h-9 sm:px-3"
             >
               <option value="">{t("Todos os setores")}</option>
               {options.sectors.map((sector) => (
@@ -601,7 +601,7 @@ export function AndonBiPage() {
                   classification: event.target.value,
                 }))
               }
-              className="h-9 min-w-0 w-full rounded-md border border-border bg-background px-3 text-xs font-semibold normal-case text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
+              className="h-11 min-w-0 w-full rounded-md border border-border bg-background px-2 text-xs font-semibold normal-case text-foreground outline-none focus:ring-2 focus:ring-ring disabled:opacity-60 sm:h-9 sm:px-3"
             >
               <option value="">{t("Todas as classificações")}</option>
               {options.classifications.map((classification) => (
