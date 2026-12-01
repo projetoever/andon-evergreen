@@ -163,9 +163,9 @@ export function HubPage() {
     );
   }
   return (
-    <main className="andon-screen-enter min-h-dvh bg-background p-4 text-foreground md:p-8">
-      <div className="mx-auto max-w-6xl space-y-8">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
+    <main className="andon-screen-enter min-h-dvh bg-background p-3 text-foreground sm:p-4 md:p-8">
+      <div className="mx-auto max-w-6xl space-y-4 md:space-y-8">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 sm:gap-4 sm:pb-5">
           <div className="flex items-center gap-3">
             <span className="rounded-xl bg-primary/10 p-3 text-primary">
               <LayoutGrid className="h-6 w-6" />
@@ -178,8 +178,8 @@ export function HubPage() {
               {identity.clientName && <p className="text-xs text-muted-foreground">{identity.clientName}{identity.clientUnit ? ` · ${identity.clientUnit}` : ""}</p>}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <LanguageSelector />
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <LanguageSelector mobileCompact />
             {access?.centralAccessEnabled && access.audit?.read && (
               <Button type="button" variant="outline" size="icon"
                 data-audit-action="audit.open"
@@ -189,26 +189,27 @@ export function HubPage() {
               </Button>
             )}
 
-            <Button variant="outline" data-audit-action="hub.open.administration" onClick={enterAdministration}>
-              <Settings className="mr-2 h-4 w-4" />
-              {t("Administração do Hub")}
+            <Button variant="outline" className="min-h-11 gap-1.5 px-2 sm:min-h-9 sm:px-4" aria-label={t("Administração do Hub")} data-audit-action="hub.open.administration" onClick={enterAdministration}>
+              <Settings className="h-4 w-4" aria-hidden="true" />
+              <span className="sm:hidden">{t("Administração")}</span>
+              <span className="hidden sm:inline">{t("Administração do Hub")}</span>
             </Button>
             {access?.centralAccessEnabled && access.principal?.purpose === "normal" && (
               <Button variant="outline" disabled={logoutBusy} data-audit-action="hub.logout"
                 aria-label={ui("Sair desta sessão")} title={ui("Sair desta sessão")}
                 onClick={() => void endOwnCentralSession()}>
-                <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
-                {ui("Sair")}
+                <LogOut className="h-4 w-4 sm:mr-2" aria-hidden="true" />
+                <span className="hidden sm:inline">{ui("Sair")}</span>
               </Button>
             )}
           </div>
         </header>
         {logoutError && <p role="alert" className="text-sm text-danger">{logoutError}</p>}
-        <section className="space-y-3 py-4">
+        <section className="space-y-1.5 py-1.5 sm:space-y-3 sm:py-4">
           <p className="text-xs font-bold uppercase tracking-widest text-primary">
             {t("Central de módulos")}
           </p>
-          <h2 className="text-3xl font-black tracking-tight md:text-4xl">
+          <h2 className="text-xl font-black tracking-tight sm:text-3xl md:text-4xl">
             {t("Selecione seu módulo de trabalho")}
           </h2>
           <p className="max-w-2xl text-muted-foreground">
