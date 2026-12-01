@@ -154,19 +154,19 @@ function TechnicianTotals({call}:{call:GlobalHistoryCallDetail}) {
               </div>
               <dl className="mt-3 grid min-w-0 gap-2 sm:grid-cols-3">
                 <div className="min-w-0 rounded-lg border border-info/20 bg-info/10 p-3">
-                  <dt className="flex items-center justify-between gap-2 text-xs text-muted-foreground">{ui("Atendimento")}<HistoryHelp title="Atendimento individual" explanation="Soma das sessões de atendimento registradas para este mantenedor; pode coincidir com sessões de outros profissionais."/></dt>
+                  <dt className="flex items-center justify-between gap-2 text-xs text-muted-foreground">{ui("Atendimento")}<HistoryHelp title={ui("Atendimento individual")} explanation={ui("Soma das sessões de atendimento registradas para este mantenedor; pode coincidir com sessões de outros profissionais.")}/></dt>
                   <dd className="mt-1 font-mono text-sm font-black tabular-nums text-info">
                     {showMinutes(row.maintenanceMinutes)}
                   </dd>
                 </div>
                 <div className="min-w-0 rounded-lg border border-success/20 bg-success/10 p-3">
-                  <dt className="flex items-center justify-between gap-2 text-xs text-muted-foreground">{ui("Acompanhamento")}<HistoryHelp title="Acompanhamento individual" explanation="Tempo individual de acompanhamento registrado após a etapa principal de manutenção."/></dt>
+                  <dt className="flex items-center justify-between gap-2 text-xs text-muted-foreground">{ui("Acompanhamento")}<HistoryHelp title={ui("Acompanhamento individual")} explanation={ui("Tempo individual de acompanhamento registrado após a etapa principal de manutenção.")}/></dt>
                   <dd className="mt-1 font-mono text-sm font-black tabular-nums text-success">
                     {showMinutes(row.followUpMinutes)}
                   </dd>
                 </div>
                 <div className="min-w-0 rounded-lg border border-border bg-background p-3">
-                  <dt className="flex items-center justify-between gap-2 text-xs text-muted-foreground">{ui("Total individual")}<HistoryHelp title="Total individual" explanation="Soma das sessões medidas deste profissional. Não equivale à duração total da máquina ou ao tempo de parada produtiva."/></dt>
+                  <dt className="flex items-center justify-between gap-2 text-xs text-muted-foreground">{ui("Total individual")}<HistoryHelp title={ui("Total individual")} explanation={ui("Soma das sessões medidas deste profissional. Não equivale à duração total da máquina ou ao tempo de parada produtiva.")}/></dt>
                   <dd className="mt-1 font-mono text-sm font-black tabular-nums text-foreground">
                     {showMinutes(row.maintenanceMinutes + row.followUpMinutes)}
                   </dd>
@@ -238,7 +238,7 @@ function OperationalImpact({call}:{call:GlobalHistoryCallDetail}) {
         <div>
           <h3 className="flex items-center gap-2 text-sm font-bold">
             <Gauge className="h-4 w-4 text-primary" />{ui("Impacto operacional")}
-              <HistoryHelp title="Impacto operacional" explanation="Apresenta a parada física vinculada a este chamado. A divisão entre produção programada e não programada requer dados válidos. Não representa, isoladamente, a disponibilidade do BI."/>
+              <HistoryHelp title={ui("Impacto operacional")} explanation={ui("Apresenta a parada física vinculada a este chamado. A divisão entre produção programada e não programada requer dados válidos. Não representa, isoladamente, a disponibilidade do BI.")}/>
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
             {ui("Impacto atribuído ao chamado e classificação por histórico de produção, quando comprovada.")}
@@ -259,7 +259,7 @@ function OperationalImpact({call}:{call:GlobalHistoryCallDetail}) {
         <dl className="mt-3 grid gap-2 sm:grid-cols-2">
         {categories.map(item => <div key={item.label}
           className="rounded-lg border border-border bg-background p-3">
-          <dt className="flex items-center justify-between gap-2 text-xs text-muted-foreground">{ui(item.label)}<HistoryHelp title={item.label} explanation="Faixa de tempo atribuída ao chamado segundo os registros de produção. A classificação depende da cobertura dos períodos programados e não deve ser interpretada como um KPI final."/></dt>
+          <dt className="flex items-center justify-between gap-2 text-xs text-muted-foreground">{ui(item.label)}<HistoryHelp title={item.label} explanation={ui("Faixa de tempo atribuída ao chamado segundo os registros de produção. A classificação depende da cobertura dos períodos programados e não deve ser interpretada como um KPI final.")}/></dt>
           <dd className={`mt-1 font-mono text-lg font-black tabular-nums ${item.color}`}>
             {typeof item.seconds === "number" ? formatBreakdownDuration(item.seconds) : "—"}
           </dd>
@@ -327,7 +327,7 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-bold">
             <Activity className="h-4 w-4 text-primary"/>{ui("Evolução operacional do chamado")}
-            <HistoryHelp title="Evolução operacional" explanation="Mostra marcos cronológicos comprovados: abertura, atendimento, manutenção, impactos e encerramento. Auditorias e sessões não são repetidas como novos marcos."/>
+            <HistoryHelp title={ui("Evolução operacional")} explanation={ui("Mostra marcos cronológicos comprovados: abertura, atendimento, manutenção, impactos e encerramento. Auditorias e sessões não são repetidas como novos marcos.")}/>
           </h3>
           <span className="text-xs text-muted-foreground">{timeline.length} {ui("marcos registrados")}</span>
         </div>
@@ -367,11 +367,11 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
       <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Tempos registrados")}>
         <h3 className="flex items-center gap-2 text-sm font-bold">
           <Clock3 className="h-4 w-4 text-primary"/>{ui("Tempos de cada etapa")}
-          <HistoryHelp title="Tempos de cada etapa" explanation="A espera mede a chegada do atendimento; o atendimento e o acompanhamento são fases operacionais. Intervalos podem se sobrepor. O total não deve ser calculado pela soma dessas durações."/>
+          <HistoryHelp title={ui("Tempos de cada etapa")} explanation={ui("A espera mede a chegada do atendimento; o atendimento e o acompanhamento são fases operacionais. Intervalos podem se sobrepor. O total não deve ser calculado pela soma dessas durações.")}/>
         </h3>
         <dl className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {durations.map(item => <div key={item.label} className="rounded-lg border border-border bg-muted/20 p-3">
-            <dt className="flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">{ui(item.label)}<HistoryHelp title={item.label} explanation="Duração desta fase conforme os horários registrados. Não deve ser somada diretamente às outras fases para calcular o total ou um KPI."/></dt>
+            <dt className="flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">{ui(item.label)}<HistoryHelp title={item.label} explanation={ui("Duração desta fase conforme os horários registrados. Não deve ser somada diretamente às outras fases para calcular o total ou um KPI.")}/></dt>
             <dd className="mt-1 font-mono text-lg font-black tabular-nums">{showMinutes(item.value)}</dd>
             <p className="mt-1 text-xs text-muted-foreground">{ui(item.note)}</p>
           </div>)}
@@ -386,13 +386,13 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
       </section>
       <OperationalImpact call={call}/>
       <section className="rounded-xl border border-border bg-card p-4">
-        <h3 className="flex items-center gap-2 text-sm font-bold"><Users className="h-4 w-4 text-primary"/>{ui("Participação dos mantenedores")}<HistoryHelp title="Participação dos mantenedores" explanation="Os tempos individuais são apurados por sessões registradas. Mantenedores trabalhando ao mesmo tempo podem acumular horas técnicas sem aumentar a duração real de parada da máquina."/></h3>
+        <h3 className="flex items-center gap-2 text-sm font-bold"><Users className="h-4 w-4 text-primary"/>{ui("Participação dos mantenedores")}<HistoryHelp title={ui("Participação dos mantenedores")} explanation={ui("Os tempos individuais são apurados por sessões registradas. Mantenedores trabalhando ao mesmo tempo podem acumular horas técnicas sem aumentar a duração real de parada da máquina.")}/></h3>
         <TechnicianTotals call={call}/>
       </section>
       <details className="rounded-xl border border-border bg-card p-4">
         <summary className="flex cursor-pointer items-center gap-2 text-sm font-bold">
           <Wrench className="h-4 w-4 text-primary"/>{ui("Eventos de falha vinculados")}
-          <HistoryHelp title="Eventos de falha vinculados" explanation="Exibe episódios de falha associados ao chamado, com horários e classificações documentados. Evento de falha e impacto de parada são conceitos diferentes; um não deve ser somado ao outro."/>
+          <HistoryHelp title={ui("Eventos de falha vinculados")} explanation={ui("Exibe episódios de falha associados ao chamado, com horários e classificações documentados. Evento de falha e impacto de parada são conceitos diferentes; um não deve ser somado ao outro.")}/>
           <span className="ml-auto text-xs font-normal text-muted-foreground">
             {call.failureEvents?.length ?? 0} {ui("eventos")}
           </span>
@@ -404,7 +404,7 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
       {notes.length > 0 && <section className="rounded-xl border border-border bg-card p-4">
         <h3 className="flex items-center gap-2 text-sm font-bold">
           <FileText className="h-4 w-4 text-primary"/>{ui("Anotações e diagnóstico")}
-          <HistoryHelp title="Anotações e diagnóstico" explanation="Registros descritivos feitos durante o chamado. Não são medições de duração nem evidência automática de enquadramento nos indicadores do BI."/>
+          <HistoryHelp title={ui("Anotações e diagnóstico")} explanation={ui("Registros descritivos feitos durante o chamado. Não são medições de duração nem evidência automática de enquadramento nos indicadores do BI.")}/>
         </h3>
         <dl className="mt-3 space-y-3">
           {notes.map(([label,value]) => <div key={label} className="text-sm">
@@ -416,7 +416,7 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
       <details className="rounded-xl border border-border bg-card p-4">
         <summary className="flex cursor-pointer items-center gap-2 text-sm font-bold">
           <ShieldCheck className="h-4 w-4 text-primary"/>{ui("Rastreabilidade e eventos de auditoria")}
-          <HistoryHelp title="Rastreabilidade e auditoria" explanation="Registra ações confirmadas, autoria e horários. O mesmo atendimento pode ter evento operacional e auditoria, sem representar uma ocorrência duplicada."/>
+          <HistoryHelp title={ui("Rastreabilidade e auditoria")} explanation={ui("Registra ações confirmadas, autoria e horários. O mesmo atendimento pode ter evento operacional e auditoria, sem representar uma ocorrência duplicada.")}/>
           <span className="ml-auto text-xs font-normal text-muted-foreground">
             {call.auditEvents?.length ?? 0} {ui("registros")}
           </span>
@@ -446,7 +446,7 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
       <details className="rounded-xl border border-border bg-card p-4">
         <summary className="cursor-pointer text-sm font-bold">
           {ui("Critérios e participação nos indicadores do BI")}
-          <HistoryHelp title="Critérios de participação no BI" explanation="A elegibilidade apresentada aqui é estrutural, por chamado. A contagem efetiva de MTTR, MTTA, MTBF, disponibilidade e demais indicadores exige consultar as coortes, filtros e períodos do BI."/>
+          <HistoryHelp title={ui("Critérios de participação no BI")} explanation={ui("A elegibilidade apresentada aqui é estrutural, por chamado. A contagem efetiva de MTTR, MTTA, MTBF, disponibilidade e demais indicadores exige consultar as coortes, filtros e períodos do BI.")}/>
         </summary>
         <div className="mt-3"><CallBiParticipationPanel call={call}/></div>
       </details>
