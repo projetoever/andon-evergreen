@@ -37,6 +37,18 @@ test("PENTE 3-I: all major History Global sections and per-KPI rows have context
   ]) {
     assert.ok(global.includes(`<HistoryInfoButton title={"${section}"}`), section);
   }
+  // A hidden <details> child cannot expose help until expanded. Every help
+  // button for a collapsible block must be positioned as its visible sibling.
+  for (const section of [
+    "Detalhar impacto por período de produção", "Intervalos de parada atribuídos ao chamado",
+    "Eventos de falha vinculados", "Rastreabilidade e eventos de auditoria",
+    "Critérios e participação nos indicadores do BI",
+  ]) {
+    const index = global.indexOf(`<HistoryInfoButton title={"${section}"}`);
+    assert.ok(index > 0, section);
+    assert.ok(global.lastIndexOf("</details>", index) > global.lastIndexOf("<details", index),
+      `${section}: help must remain visible when details is closed`);
+  }
   for (const section of [
     "Indicadores dos chamados filtrados", "Por situação",
     "Por categoria", "Origem dos registros",
