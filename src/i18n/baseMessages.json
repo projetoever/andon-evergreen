@@ -2490,19 +2490,9 @@
     "與呼叫相關的人員；請查看個別作業時段了解實際工時。"
   ],
   [
-    "Detalhamento do chamado",
-    "Call details",
-    "呼叫詳情"
-  ],
-  [
     "Detalhe do histórico",
     "History details",
     "歷史詳情"
-  ],
-  [
-    "A linha do tempo contém apenas eventos vinculados a este chamado e máquina. Eventos administrativos sem vínculo e registros legados ausentes não são inventados.",
-    "The timeline includes only events linked to this call and machine; unrelated actions and missing legacy records are not invented.",
-    "時間軸僅包含與此呼叫和設備相關的事件；不補造無關操作或缺失的舊版紀錄。"
   ],
   [
     "O chamado está cancelado, é de teste ou possui marcação de exclusão analítica.",
