@@ -18,19 +18,41 @@ test("MOB 1.2: ANDON presents a compact heading and horizontal tool strip on pho
   assert.match(selector, /mobileCompact \? "sr-only sm:not-sr-only"/);
 });
 
-test("MOB 1.2: every machine remains visible in a vertical two-column mobile grid", async () => {
+test("MOB 1.3: mobile machines scroll continuously, original desktop grid and carousel survive", async () => {
   const grid = await source("components/machines/MachineGrid.tsx");
-  assert.match(grid, /grid-cols-2 items-stretch/);
-  assert.match(grid, /lg:grid-cols-5/);
-  assert.match(grid, /hidden lg:absolute lg:flex/);
-  assert.match(grid, /grid-cols-2 items-stretch gap-2 p-1\.5 sm:grid-cols-2 md:grid-cols-3 lg:flex/);
-  assert.match(grid, /contents lg:block lg:h-full lg:min-w-full/);
-  assert.match(grid, /contents lg:grid lg:h-full/);
-  assert.match(grid, /lg:translate-x-\[var\(--dashboard-page-offset\)\]/);
+  // Mobile renders *all* machines directly, so there is no artificial 15th-card break.
+  assert.match(grid, /data-mobile-machine-grid="continuous"/);
+  assert.match(grid, /grid min-w-0 grid-cols-2 items-stretch gap-2 p-1\.5/);
+  assert.match(grid, /sm:grid-cols-2 md:grid-cols-3 lg:hidden/);
+  assert.match(grid, /orderedMachines\.map\(\(machine\) => \(/);
+  // Desktop renders the original paged layout, with original widths and offsets.
+  assert.match(grid, /"grid h-full min-h-0 grid-cols-1 items-stretch gap-3 overflow-visible p-2 sm:grid-cols-2 md:grid-cols-3 lg:gap-1\.5 lg:grid-cols-5/);
+  assert.match(grid, /data-production-priority-group="true"/);
+  assert.match(grid, /<div className=\{cn\("relative hidden h-full min-h-0 overflow-hidden lg:block", className\)\}>/);
+  assert.match(grid, /style=\{\{ transform: \`translateX\(-\$\{pageIndex \* 100\}%\)\` \}\}/);
   assert.match(grid, /pages\.map\(\(page, index\)/);
-  assert.doesNotMatch(grid, /max-lg:h-0 max-lg:overflow-hidden/);
-  assert.doesNotMatch(grid, /style=\{\{ transform: `translateX/);
+  assert.match(grid, /relative ml-auto z-20 mb-2 flex lg:absolute/);
+  assert.doesNotMatch(grid, /--dashboard-page-offset|lg:translate-x-\[var\(/);
 });
+
+test("MOB 1.3: desktop ANDON header is isolated from compact phone header", async () => {
+  const dashboard = await source("pages/DashboardPage.tsx");
+  const phone = dashboard.slice(dashboard.indexOf("MOB 1.3: phone/tablet header isolated"),
+    dashboard.indexOf("Exact pre-MOB 1.2 desktop header"));
+  const desktop = dashboard.slice(dashboard.indexOf("Exact pre-MOB 1.2 desktop header"),
+    dashboard.indexOf("{access && (", dashboard.indexOf("Exact pre-MOB 1.2 desktop header")));
+  assert.match(phone, /lg:hidden/);
+  assert.match(phone, /<LanguageSelector mobileCompact \/>/);
+  assert.match(phone, /overflow-x-auto overscroll-x-contain/);
+  assert.match(desktop, /hidden lg:contents/);
+  assert.match(desktop, /grid shrink-0 grid-cols-1 sm:grid-cols-\[minmax\(0,1fr\)_auto\]/);
+  assert.match(desktop, /row-start-3 justify-self-center sm:col-span-2 sm:row-start-2 md:col-span-1 md:col-start-2 md:row-start-1/);
+  assert.match(desktop, /<ClockDisplay \/>/);
+  assert.match(desktop, /<LanguageSelector \/>/);
+  assert.match(desktop, /row-start-2 flex max-w-full flex-wrap items-center justify-start gap-2/);
+  assert.match(desktop, /<ModuleNavigation showModuleLinks \/>/);
+});
+
 
 test("MOB 1.2: phone machine cards are touch-friendly and keep critical operational context", async () => {
   const card = await source("components/machines/MachineCard.tsx");
