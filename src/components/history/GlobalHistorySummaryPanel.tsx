@@ -45,7 +45,7 @@ export function GlobalHistorySummaryPanel({ summary }: { summary: GlobalHistoryS
           <h2 className="flex items-center gap-2 text-sm font-bold">
             <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" />
             {ui("Indicadores dos chamados filtrados")}
-            <HistoryHelp title="Indicadores dos chamados filtrados" explanation="Totais dos chamados autorizados que atendem aos filtros aplicados, incluindo todas as páginas. Não são os KPIs de MTTR, MTTA ou disponibilidade do módulo BI."/>
+            <HistoryHelp title={ui("Indicadores dos chamados filtrados")} explanation={ui("Totais dos chamados autorizados que atendem aos filtros aplicados, incluindo todas as páginas. Não são os KPIs de MTTR, MTTA ou disponibilidade do módulo BI.")}/>
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
             {ui("Totais de todos os registros autorizados que correspondem aos filtros, independentemente da página exibida.")}
@@ -53,17 +53,17 @@ export function GlobalHistorySummaryPanel({ summary }: { summary: GlobalHistoryS
         </div>
         <div className="text-right">
           <strong className="text-2xl font-black tabular-nums">{summary.total.toLocaleString(getInterfaceLocale())}</strong>
-          <p className="flex items-center justify-end gap-1 text-xs text-muted-foreground">{ui("Chamados encontrados")}<HistoryHelp title="Chamados encontrados" explanation="Contagem de todos os chamados permitidos para seu perfil que atendem aos filtros aplicados, não somente os exibidos na página atual."/></p>
+          <p className="flex items-center justify-end gap-1 text-xs text-muted-foreground">{ui("Chamados encontrados")}<HistoryHelp title={ui("Chamados encontrados")} explanation={ui("Contagem de todos os chamados permitidos para seu perfil que atendem aos filtros aplicados, não somente os exibidos na página atual.")}/></p>
         </div>
       </div>
       <div className="mt-3 grid gap-4 lg:grid-cols-2">
         <div>
-          <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide">{ui("Por situação")}<HistoryHelp title="Por situação" explanation="Distribui os chamados encontrados por etapa atual: abertos, em atendimento, acompanhamento, finalizados ou cancelados. Um chamado é contado em apenas uma situação."/></h3>
+          <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide">{ui("Por situação")}<HistoryHelp title={ui("Por situação")} explanation={ui("Distribui os chamados encontrados por etapa atual: abertos, em atendimento, acompanhamento, finalizados ou cancelados. Um chamado é contado em apenas uma situação.")}/></h3>
           {statuses.length ? <AggregateBars values={statuses} total={summary.total}/> :
             <p className="mt-2 text-sm text-muted-foreground">{ui("Nenhum registro no período.")}</p>}
         </div>
         <div>
-          <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide">{ui("Por categoria")}<HistoryHelp title="Por categoria" explanation="Mostra quantos chamados filtrados pertencem a cada categoria de registro. Categoria não equivale à elegibilidade para os KPIs de manutenção."/></h3>
+          <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide">{ui("Por categoria")}<HistoryHelp title={ui("Por categoria")} explanation={ui("Mostra quantos chamados filtrados pertencem a cada categoria de registro. Categoria não equivale à elegibilidade para os KPIs de manutenção.")}/></h3>
           {categories.length ? <AggregateBars values={categories} total={summary.total}/> :
             <p className="mt-2 text-sm text-muted-foreground">{ui("Nenhum registro no período.")}</p>}
         </div>
