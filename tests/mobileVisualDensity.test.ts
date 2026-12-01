@@ -12,7 +12,7 @@ test("MOB 1.2: ANDON presents a compact heading and horizontal tool strip on pho
   ]);
   assert.match(dashboard, /grid-cols-\[minmax\(0,1fr\)_auto\]/);
   assert.match(dashboard, /col-start-2 row-start-1 justify-self-end/);
-  assert.match(dashboard, /overflow-x-auto overscroll-x-contain/);
+  assert.match(dashboard, /max-sm:overflow-x-auto max-sm:overscroll-x-contain/);
   assert.match(dashboard, /ModuleNavigation showModuleLinks/);
   assert.match(dashboard, /LanguageSelector mobileCompact/);
   assert.match(selector, /mobileCompact \? "sr-only sm:not-sr-only"/);
@@ -35,22 +35,17 @@ test("MOB 1.3: mobile machines scroll continuously, original desktop grid and ca
   assert.doesNotMatch(grid, /--dashboard-page-offset|lg:translate-x-\[var\(/);
 });
 
-test("MOB 1.3: desktop ANDON header is isolated from compact phone header", async () => {
+test("MOB 1.3: original desktop header remains intact and phone changes are max-sm only", async () => {
   const dashboard = await source("pages/DashboardPage.tsx");
-  const phone = dashboard.slice(dashboard.indexOf("MOB 1.3: phone/tablet header isolated"),
-    dashboard.indexOf("Exact pre-MOB 1.2 desktop header"));
-  const desktop = dashboard.slice(dashboard.indexOf("Exact pre-MOB 1.2 desktop header"),
-    dashboard.indexOf("{access && (", dashboard.indexOf("Exact pre-MOB 1.2 desktop header")));
-  assert.match(phone, /lg:hidden/);
-  assert.match(phone, /<LanguageSelector mobileCompact \/>/);
-  assert.match(phone, /overflow-x-auto overscroll-x-contain/);
-  assert.match(desktop, /hidden lg:contents/);
-  assert.match(desktop, /grid shrink-0 grid-cols-1 sm:grid-cols-\[minmax\(0,1fr\)_auto\]/);
-  assert.match(desktop, /row-start-3 justify-self-center sm:col-span-2 sm:row-start-2 md:col-span-1 md:col-start-2 md:row-start-1/);
-  assert.match(desktop, /<ClockDisplay \/>/);
-  assert.match(desktop, /<LanguageSelector \/>/);
-  assert.match(desktop, /row-start-2 flex max-w-full flex-wrap items-center justify-start gap-2/);
-  assert.match(desktop, /<ModuleNavigation showModuleLinks \/>/);
+  assert.equal(dashboard.match(/<ClockDisplay \/>/g)?.length, 1);
+  assert.equal(dashboard.match(/<ModuleNavigation showModuleLinks \/>/g)?.length, 1);
+  assert.match(dashboard, /grid shrink-0 grid-cols-1 sm:grid-cols-\[minmax\(0,1fr\)_auto\] items-center gap-x-3 gap-y-1 md:grid-cols-\[minmax\(0,1fr\)_auto_minmax\(0,1fr\)\]/);
+  assert.match(dashboard, /row-start-3 justify-self-center sm:col-span-2 sm:row-start-2 md:col-span-1 md:col-start-2 md:row-start-1/);
+  assert.match(dashboard, /row-start-2 flex max-w-full flex-wrap items-center justify-start gap-2 sm:col-start-2 sm:row-start-1 sm:justify-end sm:justify-self-end md:col-start-3/);
+  assert.match(dashboard, /max-sm:col-start-2 max-sm:row-start-1 max-sm:justify-self-end/);
+  assert.match(dashboard, /max-sm:flex-nowrap max-sm:gap-1\.5 max-sm:overflow-x-auto/);
+  assert.match(dashboard, /<LanguageSelector mobileCompact \/>/);
+  assert.doesNotMatch(dashboard, /lg:hidden|hidden lg:contents/);
 });
 
 
