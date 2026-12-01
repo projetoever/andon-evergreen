@@ -261,7 +261,7 @@ export function MachineActionPanel({
   const { t } = useLanguage();
   const sectorTiles = deriveMachineSectorTiles(categories, catalogCategories ?? categories, activeCalls);
   // Size by the viewport, never by attendance provenance or warning text.
-  const sectorActionClass = "machine-sector-action text-base lg:text-lg";
+  const sectorActionClass = "machine-sector-action text-base lg:text-lg max-sm:!min-h-14 max-sm:text-sm";
   const workflowActionClass =
     "machine-workflow-action w-full px-3 text-sm sm:flex-1 sm:max-w-[46rem] md:text-base";
   return (
