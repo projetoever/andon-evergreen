@@ -206,10 +206,18 @@ export function MachineCard({ machine, productionPriorityRank = null, highlightI
               </span>
             </div>
           )}
+          {machine.machineStatus === "stopped" && currentCall && callElapsedLabel && callElapsedMinutes !== null && (
+            <span className="block min-w-0 truncate text-[10px] text-info"
+              title={`${callElapsedLabel}: ${formatDurationMinutes(callElapsedMinutes)}`}>
+              {callElapsedLabel}: {formatDurationMinutes(callElapsedMinutes)}
+            </span>
+          )}
           <div className="mt-auto flex min-w-0 items-center justify-between gap-1 border-t border-border/50 pt-1 text-[10px] leading-tight text-muted-foreground">
-            <span className="min-w-0 truncate" title={currentCall ? mobileCallLabel : lastOccurrenceDetails}>
+            <span className="min-w-0 truncate" title={machine.machineStatus === "stopped" ? `${t("Tempo de parada")}: ${formatDurationMinutes(stoppedMin)}` : currentCall ? mobileCallLabel : lastOccurrenceDetails}>
               {machine.machineStatus === "stopped"
-                ? `${t("Em falha")}: ${formatDurationMinutes(stoppedMin)}`
+                ? isNotScheduled
+                  ? `${t("Fora de produção")} · ${formatDurationMinutes(stoppedMin)}`
+                  : `${t("Em falha")}: ${formatDurationMinutes(stoppedMin)}`
                 : currentCall && callElapsedLabel && callElapsedMinutes !== null
                   ? `${callElapsedLabel}: ${formatDurationMinutes(callElapsedMinutes)}`
                   : formatElapsedSince(lastOccurrence?.occurredAt, undefined, t("Sem ocorrência"))}
