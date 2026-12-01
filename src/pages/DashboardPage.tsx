@@ -465,31 +465,33 @@ export function DashboardPage() {
         <StatusSummaryBar />
       </div>
 
-      <div className="grid shrink-0 grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <div className="min-w-0 justify-self-start">
-          <h2 className="text-lg font-bold uppercase tracking-wide text-foreground md:text-xl">
+          <h2 className="text-base font-bold uppercase tracking-wide text-foreground sm:text-lg md:text-xl">
             {t("Máquinas")}
           </h2>
         </div>
-        <div className="row-start-3 justify-self-center sm:col-span-2 sm:row-start-2 md:col-span-1 md:col-start-2 md:row-start-1">
+        <div className="col-start-2 row-start-1 justify-self-end sm:col-span-2 sm:row-start-2 sm:justify-self-center md:col-span-1 md:col-start-2 md:row-start-1">
           <ClockDisplay />
         </div>
-        <div className="row-start-2 flex max-w-full flex-wrap items-center justify-start gap-2 sm:col-start-2 sm:row-start-1 sm:justify-end sm:justify-self-end md:col-start-3">
-          <LanguageSelector />
+        <div className="col-span-2 row-start-2 flex w-full min-w-0 items-center justify-start gap-1.5 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:thin] sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:justify-self-end sm:gap-2 sm:overflow-visible sm:pb-0 md:col-start-3" role="toolbar" aria-label={t("Controles do ANDON")}>
+          <LanguageSelector mobileCompact />
           <button
             type="button"
             title={t(attentionMode === "discreet" ? "Ativar destaque intenso dos cards" : "Ativar destaque discreto dos cards")}
             aria-label={t(attentionMode === "discreet" ? "Ativar destaque intenso dos cards" : "Ativar destaque discreto dos cards")}
             aria-pressed={attentionMode === "highlighted"}
             onClick={toggleAttentionMode}
-            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-card px-2 text-xs font-bold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2 text-xs font-bold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9 sm:w-auto"
           >
             <Eye className="h-4 w-4" aria-hidden="true" />
             <span className="hidden 2xl:inline">
               {t(attentionMode === "highlighted" ? "Destacado" : "Discreto")}
             </span>
           </button>
-          <ModuleNavigation showModuleLinks />
+          <div className="min-w-max shrink-0 [&>div]:max-w-none [&>div]:flex-nowrap sm:min-w-0 sm:[&>div]:flex-wrap">
+            <ModuleNavigation showModuleLinks />
+          </div>
           {audioUnlocked && (
             <button
               type="button"
@@ -505,7 +507,7 @@ export function DashboardPage() {
               }
               onClick={handleToggleDashboardSound}
               disabled={dashboardSoundSyncing || !dashboardSoundStateLoaded}
-              className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-3 text-xs font-bold uppercase tracking-wide text-muted-foreground transition hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-md border border-border bg-card px-2 text-xs font-bold uppercase tracking-wide text-muted-foreground transition hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-auto sm:px-3"
             >
               {dashboardSoundMuted ? (
                 <VolumeX className="h-4 w-4" />
@@ -548,7 +550,7 @@ export function DashboardPage() {
                   : setAdminLoginOpen(true);
               }
             }}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition hover:text-foreground"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition hover:text-foreground sm:h-9 sm:w-9"
           >
             <Settings className="h-4 w-4" />
           </button>
@@ -568,7 +570,7 @@ export function DashboardPage() {
       )}
       {initialSnapshotState === "loading" && machines.length === 0 ? (
         <section role="status" aria-label={t("Carregando máquinas do ANDON")}
-          className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          className="grid min-w-0 flex-1 grid-cols-2 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i} aria-hidden="true" className="space-y-4 rounded-xl border border-border bg-card p-4">
               <Skeleton className="h-6 w-1/2 motion-reduce:animate-none" />
