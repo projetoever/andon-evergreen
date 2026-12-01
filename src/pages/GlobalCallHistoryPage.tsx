@@ -111,9 +111,9 @@ function SummaryDetail({ call, detail, detailLoading, detailError, classificatio
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
             {ui("Detalhamento do chamado")}
-            <HistoryInfoButton title="Detalhamento do chamado"
-              description="Reúne dados oficiais de um único chamado: origem, situação, registros técnicos, paradas e histórico."
-              detail="O resumo é individual. Os indicadores agregados devem ser conferidos no módulo BI."/>
+            <HistoryInfoButton title={"Detalhamento do chamado"}
+              description={"Reúne dados oficiais de um único chamado: origem, situação, registros técnicos, paradas e histórico."}
+              detail={"O resumo é individual. Os indicadores agregados devem ser conferidos no módulo BI."}/>
           </p>
           <h2 className="mt-1 text-xl font-black">{call.machine?.name || call.machineId}</h2>
           <p className="break-all text-xs text-muted-foreground">{ui("ID")} {call.id}</p>
@@ -426,9 +426,9 @@ export function GlobalCallHistoryPage() {
               <p className="text-xs font-bold uppercase tracking-widest text-primary">{ui("ANDON · Consulta global")}</p>
               <h1 className="flex items-center gap-2 text-xl font-black sm:text-2xl">
                 {ui("Histórico de chamados")}
-                <HistoryInfoButton title="Histórico de chamados"
-                  description="Consulta os chamados permitidos ao seu perfil e os detalha individualmente."
-                  detail="Os totais acompanham os filtros aplicados; a lista é paginada e os indicadores de confiabilidade são calculados no BI."/>
+                <HistoryInfoButton title={"Histórico de chamados"}
+                  description={"Consulta os chamados permitidos ao seu perfil e os detalha individualmente."}
+                  detail={"Os totais acompanham os filtros aplicados; a lista é paginada e os indicadores de confiabilidade são calculados no BI."}/>
               </h1>
             </div>
           </div>
@@ -492,9 +492,9 @@ export function GlobalCallHistoryPage() {
                 <span className="flex items-center gap-2 text-sm font-bold">
                   <Filter className="h-4 w-4 text-primary" aria-hidden="true" />
                   {ui("Filtros e ocorrências")}
-                  <HistoryInfoButton title="Filtros e ocorrências"
-                    description="Use Filtrar para atualizar lista, totais e exportações com os mesmos critérios."
-                    detail="Enquanto houver filtros não aplicados, os resultados ainda correspondem à pesquisa anterior."/>
+                  <HistoryInfoButton title={"Filtros e ocorrências"}
+                    description={"Use Filtrar para atualizar lista, totais e exportações com os mesmos critérios."}
+                    detail={"Enquanto houver filtros não aplicados, os resultados ainda correspondem à pesquisa anterior."}/>
                 </span>
                 <Button type="button" size="sm" variant="ghost"
                   aria-expanded={filtersExpanded} aria-controls="global-history-filters"
@@ -646,9 +646,9 @@ export function GlobalCallHistoryPage() {
               <span className="flex items-center gap-2 font-bold">
                 {applied.sort === "updated" ? ui("Chamados por última movimentação") :
                 applied.sort === "finished" ? ui("Chamados por finalização") : ui("Falhas por horário de abertura")}
-                <HistoryInfoButton title="Lista de chamados"
-                  description="Exibe somente a página atual de chamados autorizados, na ordem selecionada."
-                  detail="O total de resultados filtrados pode ser maior que os cartões visíveis. Selecione um chamado para ver detalhes."/>
+                <HistoryInfoButton title={"Lista de chamados"}
+                  description={"Exibe somente a página atual de chamados autorizados, na ordem selecionada."}
+                  detail={"O total de resultados filtrados pode ser maior que os cartões visíveis. Selecione um chamado para ver detalhes."}/>
               </span>
               <span>{result ? `${result.total} ${ui("registros")}` : ui("Consultando…")}</span>
             </div>
@@ -703,9 +703,9 @@ export function GlobalCallHistoryPage() {
 
           <section aria-label={ui("Detalhe do histórico")} className={`min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6 ${mobileDetail ? "block" : "hidden lg:block"}`}>
             <div className="mb-2 flex justify-end">
-              <HistoryInfoButton title="Detalhe do histórico"
-                description="Os dados apresentados pertencem ao chamado selecionado e às informações autorizadas para este perfil."
-                detail="Marcos sem evidência válida não são reconstruídos; a auditoria e as sessões técnicas podem ser expandidas." />
+              <HistoryInfoButton title={"Detalhe do histórico"}
+                description={"Os dados apresentados pertencem ao chamado selecionado e às informações autorizadas para este perfil."}
+                detail={"Marcos sem evidência válida não são reconstruídos; a auditoria e as sessões técnicas podem ser expandidas."} />
             </div>
             {mobileDetail && <Button variant="outline" className="mb-4 lg:hidden" onClick={()=>setMobileDetail(false)}>
               <ArrowLeft className="mr-1 h-4 w-4" />{ui("Voltar à lista")}
