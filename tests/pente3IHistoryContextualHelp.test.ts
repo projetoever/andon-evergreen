@@ -30,7 +30,7 @@ test("PENTE 3-I: contextual help spans all global history sections and summary",
     "Evolução operacional", "Tempos de cada etapa", "Impacto operacional",
     "Participação dos mantenedores", "Eventos de falha vinculados",
     "Anotações e diagnóstico", "Rastreabilidade e auditoria", "Critérios de participação no BI",
-  ]) assert.ok(detail.includes(`<HistoryHelp title="${name}"`),name);
+  ]) assert.ok(detail.includes(`<HistoryHelp title={ui("${name}")}`),name);
   assert.ok((detail.match(/<HistoryHelp/g)||[]).length >= 12);
   assert.ok((summary.match(/<HistoryHelp/g)||[]).length >= 4);
   assert.ok((page.match(/<HistoryHelp/g)||[]).length >= 5);
