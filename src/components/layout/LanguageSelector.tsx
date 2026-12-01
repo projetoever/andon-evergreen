@@ -34,7 +34,7 @@ export function LanguageSelector({ compact = false, mobileCompact = false }: { c
           compact
             ? "h-11 w-11 shrink-0 justify-center border-border sm:h-9 sm:w-9 bg-card p-0 text-foreground [&>svg:last-child]:hidden"
             : mobileCompact
-              ? "h-11 w-11 shrink-0 justify-center gap-0 border-border bg-card p-0 text-foreground [&>svg:last-child]:hidden sm:h-9 sm:w-auto sm:gap-1.5 sm:px-2 sm:text-xs sm:font-bold sm:[&>svg:last-child]:block"
+              ? "h-11 w-auto shrink-0 gap-1.5 border-border sm:h-9 bg-card px-2 text-xs font-bold text-foreground max-sm:w-11 max-sm:justify-center max-sm:gap-0 max-sm:p-0 max-sm:[&>svg:last-child]:hidden"
               : "h-11 w-auto shrink-0 gap-1.5 border-border sm:h-9 bg-card px-2 text-xs font-bold text-foreground"
         }
       >
