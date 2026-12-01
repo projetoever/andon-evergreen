@@ -35,17 +35,17 @@ test("PENTE 3-I: all major History Global sections and per-KPI rows have context
     "Eventos de falha vinculados", "Rastreabilidade e eventos de auditoria",
     "Anotações e diagnóstico", "Critérios e participação nos indicadores do BI",
   ]) {
-    assert.ok(global.includes(`<HistoryInfoButton title="${section}"`), section);
+    assert.ok(global.includes(`<HistoryInfoButton title={"${section}"}`), section);
   }
   for (const section of [
     "Indicadores dos chamados filtrados", "Por situação",
     "Por categoria", "Origem dos registros",
-  ]) assert.ok(summary.includes(`<HistoryInfoButton title="${section}"`), section);
+  ]) assert.ok(summary.includes(`<HistoryInfoButton title={"${section}"}`), section);
   for (const section of [
     "Filtros e ocorrências", "Histórico de chamados",
     "Detalhamento do chamado", "Lista de chamados",
     "Detalhe do histórico",
-  ]) assert.ok(page.includes(`<HistoryInfoButton title="${section}"`), section);
+  ]) assert.ok(page.includes(`<HistoryInfoButton title={"${section}"}`), section);
   for (const metric of ["operational", "mtta", "mttr", "mtbf", "physical", "availability", "technical", "return"])
     assert.match(panel, new RegExp(`^\\s*${metric}: \\{`, "m"));
   assert.match(panel, /trace\.rows\.map\(row =>/);
