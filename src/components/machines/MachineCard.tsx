@@ -162,7 +162,7 @@ export function MachineCard({ machine, productionPriorityRank = null, highlightI
         <Link
           to="/machines/$machineId"
           params={{ machineId: machine.id }}
-          aria-label={`${t("Ver Máquina")} ${machine.id} — ${machine.name}`}
+          aria-label={`${t("Ver Máquina")} ${machine.id} — ${machine.name}. ${t(getMachineStatusLabel(machine.machineStatus))}. ANDON: ${t(getAndonStatusLabel(mobileAndonStatus))}. ${t(getProductionModeLabel(machine.productionMode))}${currentCallIdentity?.label ? ` — ${currentCallIdentity.label}` : ""}`}
           className="flex min-h-[126px] min-w-0 flex-1 flex-col gap-1.5 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <div className="flex min-w-0 items-start justify-between gap-1">
