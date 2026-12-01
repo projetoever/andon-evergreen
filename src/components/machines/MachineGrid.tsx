@@ -22,7 +22,7 @@ import { MachineCard } from "./MachineCard";
 
 const AUTO_RETURN_MS = 30_000;
 const GRID_CLASS =
-  "grid min-h-0 grid-cols-2 items-stretch gap-2 overflow-visible p-1.5 sm:grid-cols-2 md:grid-cols-3 lg:h-full lg:gap-1.5 lg:grid-cols-5 lg:grid-rows-[repeat(3,minmax(0,1fr))] lg:p-2 xl:grid-cols-7 xl:grid-rows-2 2xl:gap-2";
+  "contents lg:grid lg:h-full lg:min-h-0 lg:grid-cols-5 lg:grid-rows-[repeat(3,minmax(0,1fr))] lg:items-stretch lg:gap-1.5 lg:overflow-visible lg:p-2 xl:grid-cols-7 xl:grid-rows-2 2xl:gap-2";
 
 interface MachineGridProps {
   machines: Machine[];
@@ -166,7 +166,7 @@ export function MachineGrid({
 
   if (!hasOverflow) {
     return (
-      <div className={cn("min-h-0 lg:h-full", className)}>
+      <div className={cn("grid min-h-0 grid-cols-2 items-stretch gap-2 p-1.5 sm:grid-cols-2 md:grid-cols-3 lg:block lg:h-full lg:p-0", className)}>
         <MachinePageGrid machines={orderedMachines} priorityRanks={priorityRanks} attentionMode={attentionMode} />
       </div>
     );
@@ -202,11 +202,11 @@ export function MachineGrid({
 
       <div className="min-h-0 w-full lg:h-full lg:overflow-hidden">
         <div
-          className="flex min-h-0 w-full flex-col items-stretch gap-2 lg:h-full lg:flex-row lg:items-stretch lg:gap-0 lg:translate-x-[var(--dashboard-page-offset)] lg:transition-transform lg:duration-500 lg:ease-in-out"
+          className="grid min-h-0 w-full grid-cols-2 items-stretch gap-2 p-1.5 sm:grid-cols-2 md:grid-cols-3 lg:flex lg:h-full lg:flex-row lg:items-stretch lg:gap-0 lg:p-0 lg:translate-x-[var(--dashboard-page-offset)] lg:transition-transform lg:duration-500 lg:ease-in-out"
           style={{ "--dashboard-page-offset": `-${pageIndex * 100}%` } as CSSProperties}
         >
           {pages.map((page, index) => (
-            <div key={index} className="min-h-0 w-full shrink-0 lg:h-full lg:min-w-full">
+            <div key={index} className="contents lg:block lg:h-full lg:min-w-full lg:shrink-0">
               <MachinePageGrid machines={page} priorityRanks={priorityRanks} attentionMode={attentionMode} />
             </div>
           ))}
