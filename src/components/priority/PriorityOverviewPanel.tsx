@@ -59,13 +59,13 @@ export function PriorityOverviewPanel({
           {ui("Gerenciar sequência")}
         </Button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         {cards.map(({label, value, icon: Icon, tone}) => (
-          <div key={label} className={`rounded-xl border bg-card p-4 ${tone}`}>
-            <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-              <Icon className="h-4 w-4" aria-hidden="true" />{label}
+          <div key={label} className={`min-w-0 rounded-xl border bg-card p-2.5 sm:p-4 ${tone}`}>
+            <p className="flex min-w-0 items-start gap-1.5 text-[11px] font-semibold leading-tight text-muted-foreground sm:items-center sm:gap-2 sm:text-xs">
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">{label}</span>
             </p>
-            <p className="mt-2 text-3xl font-black tabular-nums">{value}</p>
+            <p className="mt-1 text-2xl font-black tabular-nums sm:mt-2 sm:text-3xl">{value}</p>
           </div>
         ))}
       </div>
