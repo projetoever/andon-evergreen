@@ -40,9 +40,9 @@ export function GlobalHistorySummaryPanel({ summary }: { summary: GlobalHistoryS
   }));
   return (
     <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Indicadores dos chamados filtrados")}
-            <HistoryInfoButton title="Indicadores dos chamados filtrados"
-              description="Totais dos chamados autorizados que correspondem aos filtros aplicados. Diferem do número de itens exibidos na página."
-              detail="Estas contagens descrevem chamados; não são taxas de MTTR, MTBF ou disponibilidade do módulo BI." />>
+            <HistoryInfoButton title={"Indicadores dos chamados filtrados"}
+              description={"Totais dos chamados autorizados que correspondem aos filtros aplicados. Diferem do número de itens exibidos na página."}
+              detail={"Estas contagens descrevem chamados; não são taxas de MTTR, MTBF ou disponibilidade do módulo BI."} />>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-sm font-bold">
@@ -60,18 +60,18 @@ export function GlobalHistorySummaryPanel({ summary }: { summary: GlobalHistoryS
       </div>
       <div className="mt-3 grid gap-4 lg:grid-cols-2">
         <div>
-          <h3 className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wide"><span>{ui("Por situação")}</span><HistoryInfoButton title="Por situação" description="Mostra como os chamados filtrados estão distribuídos entre abertos, em atendimento, finalizados e cancelados."/></h3>
+          <h3 className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wide"><span>{ui("Por situação")}</span><HistoryInfoButton title={"Por situação"} description={"Mostra como os chamados filtrados estão distribuídos entre abertos, em atendimento, finalizados e cancelados."}/></h3>
           {statuses.length ? <AggregateBars values={statuses} total={summary.total}/> :
             <p className="mt-2 text-sm text-muted-foreground">{ui("Nenhum registro no período.")}</p>}
         </div>
         <div>
-          <h3 className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wide"><span>{ui("Por categoria")}</span><HistoryInfoButton title="Por categoria" description="Mostra a distribuição dos chamados por categoria registrada no momento da abertura."/></h3>
+          <h3 className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wide"><span>{ui("Por categoria")}</span><HistoryInfoButton title={"Por categoria"} description={"Mostra a distribuição dos chamados por categoria registrada no momento da abertura."}/></h3>
           {categories.length ? <AggregateBars values={categories} total={summary.total}/> :
             <p className="mt-2 text-sm text-muted-foreground">{ui("Nenhum registro no período.")}</p>}
         </div>
       </div>
       <p className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
-        <HistoryInfoButton title="Origem dos registros" description="Chamados reais representam registros de operação. Testes do sistema são sinalizados separadamente; a seleção depende do filtro de origem." />
+        <HistoryInfoButton title={"Origem dos registros"} description={"Chamados reais representam registros de operação. Testes do sistema são sinalizados separadamente; a seleção depende do filtro de origem."} />
         {ui("Chamados reais")}: <strong>{summary.byOrigin.real.toLocaleString(getInterfaceLocale())}</strong>
         {" · "}
         {ui("Testes do sistema")}: <strong>{summary.byOrigin.system.toLocaleString(getInterfaceLocale())}</strong>
