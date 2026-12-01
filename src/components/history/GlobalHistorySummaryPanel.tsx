@@ -39,15 +39,15 @@ export function GlobalHistorySummaryPanel({ summary }: { summary: GlobalHistoryS
     label: CATEGORY_LABEL[v.category] ?? v.category, count:v.count,
   }));
   return (
-    <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Indicadores dos chamados filtrados")}
-            <HistoryInfoButton title={"Indicadores dos chamados filtrados"}
-              description={"Totais dos chamados autorizados que correspondem aos filtros aplicados. Diferem do número de itens exibidos na página."}
-              detail={"Estas contagens descrevem chamados; não são taxas de MTTR, MTBF ou disponibilidade do módulo BI."} />>
+    <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Indicadores dos chamados filtrados")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-sm font-bold">
             <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" />
             {ui("Indicadores dos chamados filtrados")}
+            <HistoryInfoButton title={"Indicadores dos chamados filtrados"}
+              description={"Totais dos chamados autorizados que correspondem aos filtros aplicados. Diferem do número de itens exibidos na página."}
+              detail={"Estas contagens descrevem chamados; não são taxas de MTTR, MTBF ou disponibilidade do módulo BI."} />
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
             {ui("Totais de todos os registros autorizados que correspondem aos filtros, independentemente da página exibida.")}
