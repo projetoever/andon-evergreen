@@ -11,7 +11,7 @@ interface ProductionSchedulePanelProps {
 export function ProductionSchedulePanel({ machine, onChange }: ProductionSchedulePanelProps) {
   const { t } = useLanguage();
   return (
-    <div className="flex w-full min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-2 sm:flex-row sm:flex-wrap sm:items-center lg:flex-nowrap">
+    <div className="flex w-full min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-2 sm:flex-row sm:flex-wrap sm:items-center lg:flex-nowrap max-sm:gap-1.5">
       <div className="w-full min-w-0 sm:w-auto sm:min-w-[220px] sm:shrink-0">
         <h3 className="text-sm font-bold uppercase tracking-wider text-foreground md:text-base">
           {t("Programação de Produção")}
@@ -38,7 +38,7 @@ export function ProductionSchedulePanel({ machine, onChange }: ProductionSchedul
           onClick={() => onChange("not_scheduled")}
           disabled={machine.productionMode === "not_scheduled"}
           className={
-            "inline-flex min-h-[34px] flex-1 items-center justify-center gap-2 rounded-md px-3 text-xs font-bold uppercase tracking-wide transition-all " +
+            "inline-flex min-h-[34px] flex-1 items-center justify-center gap-2 rounded-md px-3 text-xs font-bold uppercase tracking-wide transition-all max-sm:min-h-11 max-sm:gap-1 max-sm:px-1.5 " +
             (machine.productionMode === "not_scheduled"
               ? "bg-muted text-muted-foreground ring-1 ring-border"
               : "text-foreground hover:bg-accent")
