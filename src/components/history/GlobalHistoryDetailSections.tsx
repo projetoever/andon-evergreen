@@ -10,6 +10,7 @@ import {
 } from "@/utils/globalHistoryDetailMetrics";
 import { formatBreakdownDuration } from "@/utils/timeBreakdownUtils";
 import { CallBiParticipationPanel } from "@/components/history/CallBiParticipationPanel";
+import { HistoryInfoButton } from "@/components/history/HistoryInfoButton";
 import { formatSessionEndReason } from "@/utils/technicianDisplayUtils";
 import { buildHistoryMilestones } from "@/utils/globalHistoryTimeline";
 
@@ -237,6 +238,7 @@ function OperationalImpact({call}:{call:GlobalHistoryCallDetail}) {
         <div>
           <h3 className="flex items-center gap-2 text-sm font-bold">
             <Gauge className="h-4 w-4 text-primary" />{ui("Impacto operacional")}
+            <HistoryInfoButton title={"Impacto operacional"} description={"Indica a parada atribuída ao chamado, separando produção programada e períodos sem programação quando houver dados suficientes."} detail={"Uma parada física registrada não significa automaticamente tempo elegível nos indicadores consolidados do BI."} />
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
             {ui("Impacto atribuído ao chamado e classificação por histórico de produção, quando comprovada.")}
@@ -247,13 +249,15 @@ function OperationalImpact({call}:{call:GlobalHistoryCallDetail}) {
         </span>
       </div>
       <div className="mt-3 rounded-lg border border-border bg-muted/20 p-3">
-        <div className="text-xs text-muted-foreground">{ui("Parada atribuída ao chamado")}</div>
+        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">{ui("Parada atribuída ao chamado")}<HistoryInfoButton title={"Parada atribuída ao chamado"} description={"Tempo de parada associado a este chamado no histórico operacional."} detail={"Esse tempo não é necessariamente o downtime produtivo usado no BI, que depende do período programado e de intervalos válidos."} /></div>
         <strong className="font-mono text-xl tabular-nums">{showMinutes(stopped)}</strong>
       </div>
-      {breakdown && <details className="mt-3 rounded-lg border border-border bg-muted/10 p-3">
-        <summary className="cursor-pointer text-xs font-bold">
+      {breakdown && <div className="relative">
+<details className="mt-3 rounded-lg border border-border bg-muted/10 p-3">
+        <summary className="cursor-pointer pr-11 text-xs font-bold">
           {ui("Detalhar impacto por período de produção")}
         </summary>
+        
         <dl className="mt-3 grid gap-2 sm:grid-cols-2">
         {categories.map(item => <div key={item.label}
           className="rounded-lg border border-border bg-background p-3">
@@ -263,15 +267,21 @@ function OperationalImpact({call}:{call:GlobalHistoryCallDetail}) {
           </dd>
         </div>)}
         </dl>
-      </details>}
+      </details>
+<div className="absolute right-2 top-1 z-10">
+          <HistoryInfoButton title={"Detalhar impacto por período de produção"} description={"Separa a parada física e o atendimento por contexto de produção, quando existem registros de programação suficientes."} detail={"Produção não programada não é automaticamente indisponibilidade produtiva."} />
+        </div>
+</div>}
       {!breakdown && <p role="note" className="mt-2 text-xs text-warning">
         {ui("Classificação produtiva indisponível: faltam intervalos completos de programação ou rastreamento confiável da parada. O tempo oficial de parada permanece exibido acima.")}
       </p>}
       {breakdown && <p role="note" className="mt-2 text-xs text-muted-foreground">
         {ui("Distribuição temporal do chamado conforme intervalos reais de produção e de parada, sem alterar indicadores oficiais do BI.")}
       </p>}
-      {(call.impactIntervals?.length ?? 0) > 0 && <details className="mt-3 rounded-lg border border-border bg-muted/10 p-3 text-xs">
-        <summary className="cursor-pointer font-bold">{ui("Intervalos de parada atribuídos ao chamado")}</summary>
+      {(call.impactIntervals?.length ?? 0) > 0 && <div className="relative">
+<details className="mt-3 rounded-lg border border-border bg-muted/10 p-3 text-xs">
+        <summary className="cursor-pointer pr-11 font-bold">{ui("Intervalos de parada atribuídos ao chamado")}</summary>
+        
         <ul className="mt-2 space-y-2">
           {call.impactIntervals.map(row => <li key={row.id} className="rounded-md border border-border bg-background p-2">
             <div className="flex flex-wrap justify-between gap-2">
@@ -282,7 +292,11 @@ function OperationalImpact({call}:{call:GlobalHistoryCallDetail}) {
             <div className="mt-1 text-muted-foreground" title={row.source}>{ui("Origem")}: {ui(IMPACT_SOURCE_LABELS[row.source] ?? row.source)}</div>
           </li>)}
         </ul>
-      </details>}
+      </details>
+<div className="absolute right-2 top-1 z-10">
+          <HistoryInfoButton title={"Intervalos de parada atribuídos ao chamado"} description={"Relaciona os episódios de parada física com horários e durações documentados."} detail={"Os intervalos podem se sobrepor e não devem ser somados sem aplicar a regra oficial de união de períodos."} />
+        </div>
+</div>}
     </section>
   );
 }
@@ -307,10 +321,10 @@ function FailureEventRow({event}:{event:GlobalHistoryFailureEvent}) {
 
 export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail}) {
   const durations = [
-    { label: "Espera", value: call.callWaitingMinutes, note: "Da abertura ao primeiro atendimento" },
-    { label: "Atendimento", value: call.attendanceMinutes, note: "Tempo técnico registrado" },
-    { label: "Acompanhamento", value: call.postMaintenanceMinutes, note: "Após a manutenção" },
-    { label: "Tempo total", value: call.totalCallMinutes, note: "Da abertura ao fechamento" },
+    { label: "Espera", description: "Intervalo entre a abertura e o primeiro atendimento registrado.", value: call.callWaitingMinutes, note: "Da abertura ao primeiro atendimento" },
+    { label: "Atendimento", description: "Tempo registrado na etapa de manutenção, sujeito a eventuais sessões sobrepostas.", value: call.attendanceMinutes, note: "Tempo técnico registrado" },
+    { label: "Acompanhamento", description: "Período posterior à conclusão da manutenção, quando documentado.", value: call.postMaintenanceMinutes, note: "Após a manutenção" },
+    { label: "Tempo total", description: "Período integral do chamado entre abertura e fechamento, quando ambos existem.", value: call.totalCallMinutes, note: "Da abertura ao fechamento" },
   ];
   const timeline = buildHistoryMilestones(call);
   const notes = ([
@@ -325,6 +339,7 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-bold">
             <Activity className="h-4 w-4 text-primary"/>{ui("Evolução operacional do chamado")}
+            <HistoryInfoButton title={"Evolução operacional do chamado"} description={"Mostra os principais marcos deste chamado com horários comprovados. Eventos de auditoria coincidentes não são novos atendimentos."} detail={"A linha do tempo não substitui as sessões técnicas individuais nem o registro de auditoria."} />
           </h3>
           <span className="text-xs text-muted-foreground">{timeline.length} {ui("marcos registrados")}</span>
         </div>
@@ -364,10 +379,11 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
       <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Tempos registrados")}>
         <h3 className="flex items-center gap-2 text-sm font-bold">
           <Clock3 className="h-4 w-4 text-primary"/>{ui("Tempos de cada etapa")}
+            <HistoryInfoButton title={"Tempos de cada etapa"} description={"Espera, atendimento, acompanhamento e total são medidas do andamento do chamado."} detail={"Alguns intervalos podem se sobrepor. Não some esses tempos nem interprete valor ausente como zero."} />
         </h3>
         <dl className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {durations.map(item => <div key={item.label} className="rounded-lg border border-border bg-muted/20 p-3">
-            <dt className="text-xs font-semibold text-muted-foreground">{ui(item.label)}</dt>
+            <dt className="flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground"><span>{ui(item.label)}</span><HistoryInfoButton title={item.label} description={item.description}/></dt>
             <dd className="mt-1 font-mono text-lg font-black tabular-nums">{showMinutes(item.value)}</dd>
             <p className="mt-1 text-xs text-muted-foreground">{ui(item.note)}</p>
           </div>)}
@@ -377,28 +393,36 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
         </p>
         {typeof call.maintenanceReturnCount === "number" && Number.isFinite(call.maintenanceReturnCount) &&
           <p className="mt-2 text-xs font-semibold">
-            {ui("Retornos à manutenção registrados")}: {call.maintenanceReturnCount}
+            {ui("Retornos à manutenção registrados")}: {call.maintenanceReturnCount} <HistoryInfoButton title={"Retornos à manutenção registrados"} description={"Quantidade de retornos à etapa de manutenção documentados neste chamado."} detail={"A taxa de retorno do BI é calculada a partir de uma coorte, não deste número isolado."} />
           </p>}
       </section>
       <OperationalImpact call={call}/>
       <section className="rounded-xl border border-border bg-card p-4">
-        <h3 className="flex items-center gap-2 text-sm font-bold"><Users className="h-4 w-4 text-primary"/>{ui("Participação dos mantenedores")}</h3>
+        <h3 className="flex items-center gap-2 text-sm font-bold"><Users className="h-4 w-4 text-primary"/>{ui("Participação dos mantenedores")}
+            <HistoryInfoButton title={"Participação dos mantenedores"} description={"Apresenta as sessões e o tempo individual de cada mantenedor, incluindo atendimento e acompanhamento."} detail={"Atuações simultâneas não devem ser somadas como duração da parada da máquina."} /></h3>
         <TechnicianTotals call={call}/>
       </section>
-      <details className="rounded-xl border border-border bg-card p-4">
-        <summary className="flex cursor-pointer items-center gap-2 text-sm font-bold">
+      <div className="relative">
+<details className="rounded-xl border border-border bg-card p-4">
+        <summary className="flex cursor-pointer pr-11 items-center gap-2 text-sm font-bold">
           <Wrench className="h-4 w-4 text-primary"/>{ui("Eventos de falha vinculados")}
           <span className="ml-auto text-xs font-normal text-muted-foreground">
             {call.failureEvents?.length ?? 0} {ui("eventos")}
           </span>
         </summary>
+        
         {call.failureEvents?.length ? <ul className="mt-3 space-y-2">
           {call.failureEvents.map(e=><FailureEventRow key={e.id} event={e}/>)}
         </ul> : <p className="mt-2 text-sm text-muted-foreground">{ui("Nenhum evento de falha vinculado a este chamado.")}</p>}
       </details>
+<div className="absolute right-2 top-1 z-10">
+          <HistoryInfoButton title={"Eventos de falha vinculados"} description={"Lista dos episódios de falha registrados para este chamado, com início, fim e classificação quando disponíveis."} detail={"Ocorrências sem data ou duração não devem ser reconstruídas ou confundidas com múltiplas paradas."} />
+        </div>
+</div>
       {notes.length > 0 && <section className="rounded-xl border border-border bg-card p-4">
         <h3 className="flex items-center gap-2 text-sm font-bold">
           <FileText className="h-4 w-4 text-primary"/>{ui("Anotações e diagnóstico")}
+            <HistoryInfoButton title={"Anotações e diagnóstico"} description={"Reúne textos registrados por operadores e técnicos; campos não preenchidos não são inventados."} detail={"Essas observações dão contexto ao chamado, mas não substituem a classificação auditada da falha."} />
         </h3>
         <dl className="mt-3 space-y-3">
           {notes.map(([label,value]) => <div key={label} className="text-sm">
@@ -407,13 +431,15 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
           </div>)}
         </dl>
       </section>}
-      <details className="rounded-xl border border-border bg-card p-4">
-        <summary className="flex cursor-pointer items-center gap-2 text-sm font-bold">
+      <div className="relative">
+<details className="rounded-xl border border-border bg-card p-4">
+        <summary className="flex cursor-pointer pr-11 items-center gap-2 text-sm font-bold">
           <ShieldCheck className="h-4 w-4 text-primary"/>{ui("Rastreabilidade e eventos de auditoria")}
           <span className="ml-auto text-xs font-normal text-muted-foreground">
             {call.auditEvents?.length ?? 0} {ui("registros")}
           </span>
         </summary>
+        
         <p className="mt-2 text-xs text-muted-foreground">
           {ui("Os eventos auditados comprovam ações, mas não representam novos atendimentos ou paradas.")}
         </p>
@@ -436,12 +462,22 @@ export function GlobalHistoryDetailSections({call}:{call:GlobalHistoryCallDetail
           {ui("Há mais de 200 registros auditáveis. Exibição parcial; consulte a auditoria autorizada para análise integral.")}
         </strong>}
       </details>
-      <details className="rounded-xl border border-border bg-card p-4">
-        <summary className="cursor-pointer text-sm font-bold">
+<div className="absolute right-2 top-1 z-10">
+          <HistoryInfoButton title={"Rastreabilidade e eventos de auditoria"} description={"Mostra quem realizou as ações registradas, seus resultados e horários, mantendo os códigos técnicos consultáveis."} detail={"Um evento de auditoria comprova a ação, não representa nova parada ou novo chamado."} />
+        </div>
+</div>
+      <div className="relative">
+<details className="rounded-xl border border-border bg-card p-4">
+        <summary className="cursor-pointer pr-11 text-sm font-bold">
           {ui("Critérios e participação nos indicadores do BI")}
         </summary>
+        
         <div className="mt-3"><CallBiParticipationPanel call={call}/></div>
       </details>
+<div className="absolute right-2 top-1 z-10">
+          <HistoryInfoButton title={"Critérios e participação nos indicadores do BI"} description={"Mostra evidências estruturais para entender como o chamado pode se relacionar aos indicadores."} detail={"Somente o módulo BI confirma participação efetiva após período, filtro, causalidade e política analítica."} />
+        </div>
+</div>
       <p role="note" className="rounded-lg border border-info/40 bg-info/10 p-3 text-xs text-muted-foreground">
         {ui("A linha do tempo contém apenas eventos vinculados a este chamado e máquina. Eventos administrativos sem vínculo e registros legados ausentes não são inventados.")}
 

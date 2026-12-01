@@ -33,6 +33,7 @@ import { toast } from "@/i18n/toast";
 import { AndonApiError } from "@/api/andonApiClient";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GlobalHistoryDetailSections } from "@/components/history/GlobalHistoryDetailSections";
+import { HistoryInfoButton } from "@/components/history/HistoryInfoButton";
 import { GlobalHistorySummaryPanel } from "@/components/history/GlobalHistorySummaryPanel";
 import { downloadGlobalHistoryPageCsv, downloadGlobalHistoryFilteredCsv } from "@/services/globalHistoryPageCsv";
 
@@ -79,6 +80,18 @@ function formatInstant(value: string | null | undefined): string {
     : ui("Data indisponível");
 }
 
+const SUMMARY_FIELD_HELP: Record<string, string> = {
+  "Número da OS": "Ordem de serviço informada para este chamado. A OS permite rastrear o atendimento, mas não é um indicador do BI.",
+  "Abertura": "Data e horário em que o chamado foi aberto, conforme o registro.",
+  "Finalização": "Data e horário da conclusão administrativa do chamado, quando disponível.",
+  "Última movimentação": "Última modificação registrada; não representa necessariamente novo atendimento ou parada.",
+  "Tipo de chamado": "Categoria ou Grupo registrado no momento da abertura. O nome histórico pode diferir do cadastro atual.",
+  "Subcategoria / falha": "Setor ou especialidade informada na abertura; não é necessariamente a classificação final da falha.",
+  "Classificação": "Diagnóstico registrado para o evento, usado na interpretação e elegibilidade conforme regras do BI.",
+  "Criticidade": "Prioridade atribuída ao chamado. Não equivale à duração da parada nem ao impacto financeiro.",
+  "Mantenedores": "Pessoas vinculadas ao chamado. Consulte as sessões individuais para compreender os tempos de atuação.",
+};
+
 function SummaryDetail({ call, detail, detailLoading, detailError, classificationLabel }: {
   call: GlobalHistoryCallSummary;
   detail: GlobalHistoryCallDetail | null;
@@ -88,7 +101,7 @@ function SummaryDetail({ call, detail, detailLoading, detailError, classificatio
 }) {
   const line = (label: string, value: string | null | undefined) => (
     <div className="flex min-w-0 flex-wrap justify-between gap-2 border-b border-border/60 py-2 text-sm">
-      <dt className="text-muted-foreground">{ui(label)}</dt>
+      <dt className="flex min-w-0 items-center gap-1 text-muted-foreground"><span>{ui(label)}</span>{SUMMARY_FIELD_HELP[label] && <HistoryInfoButton title={label} description={SUMMARY_FIELD_HELP[label]} />}</dt>
       <dd className="min-w-0 max-w-full break-words text-right font-medium">{value || "—"}</dd>
     </div>
   );
@@ -96,7 +109,12 @@ function SummaryDetail({ call, detail, detailLoading, detailError, classificatio
     <article className="space-y-5" aria-label={ui("Resumo do chamado selecionado")}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">{ui("Detalhamento do chamado")}</p>
+          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            {ui("Detalhamento do chamado")}
+            <HistoryInfoButton title={"Detalhamento do chamado"}
+              description={"Reúne dados oficiais de um único chamado: origem, situação, registros técnicos, paradas e histórico."}
+              detail={"O resumo é individual. Os indicadores agregados devem ser conferidos no módulo BI."}/>
+          </p>
           <h2 className="mt-1 text-xl font-black">{call.machine?.name || call.machineId}</h2>
           <p className="break-all text-xs text-muted-foreground">{ui("ID")} {call.id}</p>
         </div>
@@ -406,7 +424,12 @@ export function GlobalCallHistoryPage() {
             <span className="rounded-lg bg-primary/10 p-2 text-primary"><History className="h-6 w-6" /></span>
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-primary">{ui("ANDON · Consulta global")}</p>
-              <h1 className="text-xl font-black sm:text-2xl">{ui("Histórico de chamados")}</h1>
+              <h1 className="flex items-center gap-2 text-xl font-black sm:text-2xl">
+                {ui("Histórico de chamados")}
+                <HistoryInfoButton title={"Histórico de chamados"}
+                  description={"Consulta os chamados permitidos ao seu perfil e os detalha individualmente."}
+                  detail={"Os totais acompanham os filtros aplicados; a lista é paginada e os indicadores de confiabilidade são calculados no BI."}/>
+              </h1>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -469,6 +492,9 @@ export function GlobalCallHistoryPage() {
                 <span className="flex items-center gap-2 text-sm font-bold">
                   <Filter className="h-4 w-4 text-primary" aria-hidden="true" />
                   {ui("Filtros e ocorrências")}
+                  <HistoryInfoButton title={"Filtros e ocorrências"}
+                    description={"Use Filtrar para atualizar lista, totais e exportações com os mesmos critérios."}
+                    detail={"Enquanto houver filtros não aplicados, os resultados ainda correspondem à pesquisa anterior."}/>
                 </span>
                 <Button type="button" size="sm" variant="ghost"
                   aria-expanded={filtersExpanded} aria-controls="global-history-filters"
@@ -617,8 +643,13 @@ export function GlobalCallHistoryPage() {
               </div>
             </div>
             <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3 text-xs text-muted-foreground">
-              <span className="font-bold">{applied.sort === "updated" ? ui("Chamados por última movimentação") :
-                applied.sort === "finished" ? ui("Chamados por finalização") : ui("Falhas por horário de abertura")}</span>
+              <span className="flex items-center gap-2 font-bold">
+                {applied.sort === "updated" ? ui("Chamados por última movimentação") :
+                applied.sort === "finished" ? ui("Chamados por finalização") : ui("Falhas por horário de abertura")}
+                <HistoryInfoButton title={"Lista de chamados"}
+                  description={"Exibe somente a página atual de chamados autorizados, na ordem selecionada."}
+                  detail={"O total de resultados filtrados pode ser maior que os cartões visíveis. Selecione um chamado para ver detalhes."}/>
+              </span>
               <span>{result ? `${result.total} ${ui("registros")}` : ui("Consultando…")}</span>
             </div>
             <div className="min-h-[180px] flex-1 space-y-1 overflow-y-auto p-2 lg:min-h-0" aria-label={ui("Lista de chamados com rolagem independente")}>
@@ -671,6 +702,11 @@ export function GlobalCallHistoryPage() {
           </div>
 
           <section aria-label={ui("Detalhe do histórico")} className={`min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6 ${mobileDetail ? "block" : "hidden lg:block"}`}>
+            <div className="mb-2 flex justify-end">
+              <HistoryInfoButton title={"Detalhe do histórico"}
+                description={"Os dados apresentados pertencem ao chamado selecionado e às informações autorizadas para este perfil."}
+                detail={"Marcos sem evidência válida não são reconstruídos; a auditoria e as sessões técnicas podem ser expandidas."} />
+            </div>
             {mobileDetail && <Button variant="outline" className="mb-4 lg:hidden" onClick={()=>setMobileDetail(false)}>
               <ArrowLeft className="mr-1 h-4 w-4" />{ui("Voltar à lista")}
             </Button>}
