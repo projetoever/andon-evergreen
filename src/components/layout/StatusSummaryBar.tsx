@@ -41,9 +41,9 @@ function StatCard({ label, mobileLabel, value, subtitle, tone, icon, pulse }: St
         {icon}
       </div>
       <div className="flex min-w-0 flex-col">
-        <span className="text-[10px] font-semibold uppercase leading-tight tracking-wide text-muted-foreground sm:text-[11px]">{mobileLabel ? <><span className="sm:hidden">{mobileLabel}</span><span className="hidden sm:inline">{label}</span></> : label}</span>
+        <span className="text-[11px] font-semibold uppercase leading-tight tracking-wide text-muted-foreground sm:text-[11px]">{mobileLabel ? <><span className="sm:hidden">{mobileLabel}</span><span className="hidden sm:inline">{label}</span></> : label}</span>
         {subtitle && <span className="hidden text-[11px] text-muted-foreground sm:inline">{subtitle}</span>}
-        <span className="text-lg font-bold tabular-nums leading-tight text-foreground sm:text-xl md:text-2xl">{value}</span>
+        <span className="text-xl font-bold tabular-nums leading-tight text-foreground sm:text-xl md:text-2xl">{value}</span>
       </div>
     </div>
   );
