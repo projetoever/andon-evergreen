@@ -84,11 +84,11 @@ test("alinha relógio ao título no celular, centraliza no desktop e preserva re
   );
   assert.match(
     dashboard,
-    /col-start-2 row-start-1 justify-self-end sm:col-span-2 sm:row-start-2 sm:justify-self-center md:col-span-1 md:col-start-2 md:row-start-1[\s\S]*<ClockDisplay \/>/,
+    /row-start-3 justify-self-center sm:col-span-2 sm:row-start-2 md:col-span-1 md:col-start-2 md:row-start-1 max-sm:col-start-2 max-sm:row-start-1 max-sm:justify-self-end[\s\S]*<ClockDisplay \/>/,
   );
   assert.match(
     dashboard,
-    /col-span-2 row-start-2 flex w-full min-w-0 items-center justify-start gap-1\.5 overflow-x-auto[\s\S]*sm:col-span-1 sm:col-start-2 sm:row-start-1[\s\S]*md:col-start-3/,
+    /row-start-2 flex max-w-full flex-wrap items-center justify-start gap-2 sm:col-start-2 sm:row-start-1 sm:justify-end sm:justify-self-end md:col-start-3 max-sm:col-span-2 max-sm:w-full max-sm:flex-nowrap/,
   );
 
   assert.match(machineHeader, /<ClockDisplay \/>[\s\S]*Som do ANDON/);
