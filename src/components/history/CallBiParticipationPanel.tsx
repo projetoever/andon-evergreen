@@ -175,8 +175,8 @@ export function CallBiParticipationPanel({ call }: { call: BiTraceCall }) {
       aria-label={ui("Participação nos indicadores do BI")}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-sm font-bold">{ui("Participação nos indicadores do BI")}</h3>
-        <HistoryHelp title="Como interpretar a participação no BI"
-          explanation="Este painel descreve indícios e regras do chamado individual. Não calcula os KPIs e não confirma que o registro entrou nos resultados do BI. Para confirmar, consulte o período, a programação e os filtros do módulo BI."/>
+        <HistoryHelp title={ui("Como interpretar a participação no BI")}
+          explanation={ui("Este painel descreve indícios e regras do chamado individual. Não calcula os KPIs e não confirma que o registro entrou nos resultados do BI. Para confirmar, consulte o período, a programação e os filtros do módulo BI.")}/>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
         {ui("Consulta individual: evidências do chamado, não resultado consolidado do BI.")}
