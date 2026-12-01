@@ -2503,5 +2503,15 @@
     "A linha do tempo contém apenas eventos vinculados a este chamado e máquina. Eventos administrativos sem vínculo e registros legados ausentes não são inventados.",
     "The timeline includes only events linked to this call and machine; unrelated actions and missing legacy records are not invented.",
     "時間軸僅包含與此呼叫和設備相關的事件；不補造無關操作或缺失的舊版紀錄。"
+  ],
+  [
+    "O chamado está cancelado, é de teste ou possui marcação de exclusão analítica.",
+    "The call is cancelled, a test, or marked for analytical exclusion.",
+    "此呼叫已取消、屬於測試或標記為分析排除。"
+  ],
+  [
+    "O registro não atende à candidatura deste indicador.",
+    "This record does not meet the candidate criteria for this indicator.",
+    "此紀錄不符合該指標的候選條件。"
   ]
 ]
