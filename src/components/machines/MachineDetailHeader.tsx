@@ -68,7 +68,7 @@ export function MachineDetailHeader({
       {/* Controls can wrap independently of the name. Their handlers and grants are unchanged. */}
       <div className="flex min-w-0 flex-wrap items-center justify-start gap-2 xl:max-w-[min(52vw,52rem)] xl:justify-end max-sm:flex-nowrap max-sm:gap-1.5 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:pb-1 [scrollbar-width:thin]">
         <span className="contents max-sm:absolute max-sm:right-2.5 max-sm:top-3 max-sm:block max-sm:[&_time]:text-xl"><ClockDisplay /></span>
-        {!screenLocked && <span className="contents max-sm:block max-sm:shrink-0 max-sm:[&>div]:flex-nowrap"><ModuleNavigation /></span>}
+        {!screenLocked && <div className="contents max-sm:block max-sm:shrink-0 max-sm:[&>div]:flex-nowrap"><ModuleNavigation /></div>}
         <button
           type="button"
           onClick={onToggleMachineSound}
