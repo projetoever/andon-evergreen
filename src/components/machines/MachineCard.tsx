@@ -220,7 +220,7 @@ export function MachineCard({ machine, productionPriorityRank = null, highlightI
         {visibleOperatorNote && (
           <button type="button" onClick={() => setOperatorNoteOpen(true)}
             aria-label={t("Informação do operador")} title={visibleOperatorNote}
-            className="mt-1 inline-flex min-h-9 min-w-0 items-center gap-1.5 rounded-md border border-warning/30 bg-warning/10 px-2 text-[10px] font-bold text-warning">
+            className="mt-1 inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-md border border-warning/30 bg-warning/10 px-2 text-[10px] font-bold text-warning">
             <MessageSquareText aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             <span className="min-w-0 truncate">{operatorNoteSummary}</span>
           </button>
