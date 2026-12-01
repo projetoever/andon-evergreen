@@ -34,6 +34,7 @@ import { AndonApiError } from "@/api/andonApiClient";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GlobalHistoryDetailSections } from "@/components/history/GlobalHistoryDetailSections";
 import { GlobalHistorySummaryPanel } from "@/components/history/GlobalHistorySummaryPanel";
+import { HistoryHelp } from "@/components/history/HistoryHelp";
 import { downloadGlobalHistoryPageCsv, downloadGlobalHistoryFilteredCsv } from "@/services/globalHistoryPageCsv";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -88,7 +89,7 @@ function SummaryDetail({ call, detail, detailLoading, detailError, classificatio
 }) {
   const line = (label: string, value: string | null | undefined) => (
     <div className="flex min-w-0 flex-wrap justify-between gap-2 border-b border-border/60 py-2 text-sm">
-      <dt className="text-muted-foreground">{ui(label)}</dt>
+      <dt className="flex items-center gap-1 text-muted-foreground">{ui(label)}<HistoryHelp title={label} explanation={ui("Campo registrado na ocorrência. Ausência de valor aparece como —. O resumo apresenta dados individuais, não resultados consolidados do BI.")}/></dt>
       <dd className="min-w-0 max-w-full break-words text-right font-medium">{value || "—"}</dd>
     </div>
   );
@@ -97,7 +98,7 @@ function SummaryDetail({ call, detail, detailLoading, detailError, classificatio
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-widest text-primary">{ui("Detalhamento do chamado")}</p>
-          <h2 className="mt-1 text-xl font-black">{call.machine?.name || call.machineId}</h2>
+          <h2 className="mt-1 flex flex-wrap items-center gap-2 text-xl font-black">{call.machine?.name || call.machineId}<HistoryHelp title={ui("Resumo do chamado")} explanation={ui("Mostra os dados autorizados deste chamado. Os horários e a classificação refletem os registros disponíveis; os detalhes operacionais e o BI são apresentados separadamente.")}/></h2>
           <p className="break-all text-xs text-muted-foreground">{ui("ID")} {call.id}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -406,7 +407,7 @@ export function GlobalCallHistoryPage() {
             <span className="rounded-lg bg-primary/10 p-2 text-primary"><History className="h-6 w-6" /></span>
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-primary">{ui("ANDON · Consulta global")}</p>
-              <h1 className="text-xl font-black sm:text-2xl">{ui("Histórico de chamados")}</h1>
+              <h1 className="flex flex-wrap items-center gap-2 text-xl font-black sm:text-2xl">{ui("Histórico de chamados")}<HistoryHelp title={ui("Histórico Global")} explanation={ui("Consulte ocorrências autorizadas, responsáveis, cronologia, paradas e relação potencial com indicadores. Os filtros determinam os registros mostrados e exportados.")}/></h1>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -469,6 +470,7 @@ export function GlobalCallHistoryPage() {
                 <span className="flex items-center gap-2 text-sm font-bold">
                   <Filter className="h-4 w-4 text-primary" aria-hidden="true" />
                   {ui("Filtros e ocorrências")}
+                  <HistoryHelp title={ui("Filtros e ocorrências")} explanation={ui("Os filtros precisam ser aplicados para atualizar a consulta. A lista é paginada; o resumo considera todos os registros autorizados que atendem aos filtros aplicados.")}/>
                 </span>
                 <Button type="button" size="sm" variant="ghost"
                   aria-expanded={filtersExpanded} aria-controls="global-history-filters"
@@ -617,7 +619,7 @@ export function GlobalCallHistoryPage() {
               </div>
             </div>
             <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3 text-xs text-muted-foreground">
-              <span className="font-bold">{applied.sort === "updated" ? ui("Chamados por última movimentação") :
+              <span className="flex items-center gap-2 font-bold"><HistoryHelp title={ui("Ordenação dos chamados")} explanation={ui("A ordem pode considerar abertura, finalização ou última atualização conforme o filtro escolhido. A posição na lista não representa prioridade operacional.")} />{applied.sort === "updated" ? ui("Chamados por última movimentação") :
                 applied.sort === "finished" ? ui("Chamados por finalização") : ui("Falhas por horário de abertura")}</span>
               <span>{result ? `${result.total} ${ui("registros")}` : ui("Consultando…")}</span>
             </div>
