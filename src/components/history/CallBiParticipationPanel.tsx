@@ -218,9 +218,9 @@ export function CallBiParticipationPanel({ call }: { call: BiTraceCall }) {
             {ui("Esta ficha mostra indícios do chamado. Apenas o BI confirma a contabilização após aplicar período, filtros e regras.")}
           </p>
         </div>
-        <HistoryInfoButton title="Participação nos indicadores do BI"
-          description="O Histórico Global explica como este chamado pode se relacionar com os indicadores; não é um relatório de KPIs calculados."
-          detail="Candidato, evidência registrada e a confirmar não significam participação efetiva. Consulte os indicadores agregados no módulo BI." />
+        <HistoryInfoButton title={"Participação nos indicadores do BI"}
+          description={"O Histórico Global explica como este chamado pode se relacionar com os indicadores; não é um relatório de KPIs calculados."}
+          detail={"Candidato, evidência registrada e a confirmar não significam participação efetiva. Consulte os indicadores agregados no módulo BI."} />
       </header>
       <h4 className="mt-4 text-xs font-bold uppercase tracking-wide text-muted-foreground">{ui("Contexto registrado do chamado")}</h4>
       <dl className="mt-2 grid gap-2 sm:grid-cols-2">
