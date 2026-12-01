@@ -33,7 +33,7 @@ test("PENTE 6: conserva navegação, permissões e interações da máquina", as
   const page = await readFile(
     new URL("../src/pages/MachineDetailPage.tsx", import.meta.url), "utf8");
   assert.match(source, /!\s*screenLocked && \(\s*<Link/);
-  assert.match(source, /!\s*screenLocked && <ModuleNavigation \/>/);
+  assert.match(source, /!\s*screenLocked && <div[^\n]*><ModuleNavigation \/><\/div>/);
   assert.match(source, /historyAllowed && <Link/);
   assert.match(source, /onClick=\{onToggleMachineSound\}/);
   assert.match(source, /onClick=\{onToggleScreenLock\}/);

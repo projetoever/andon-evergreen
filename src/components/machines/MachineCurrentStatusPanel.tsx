@@ -34,13 +34,13 @@ function InfoHint({ summary, detail }: InfoHintProps) {
   const { t } = useLanguage();
   return (
     <TooltipProvider delayDuration={150}>
-      <div className="mt-1 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+      <div className="mt-1 flex min-w-0 items-center gap-1 text-xs text-muted-foreground max-sm:mt-0.5 max-sm:text-[11px]">
         <span className="truncate">{summary}</span>
         <Tooltip>
           <TooltipTrigger asChild>
             <button
               type="button"
-              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border bg-background/80 text-muted-foreground transition hover:text-foreground"
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border bg-background/80 text-muted-foreground transition hover:text-foreground max-sm:h-8 max-sm:w-8"
               aria-label={t("Mais informações")}
             >
               <HelpCircle className="h-3.5 w-3.5" />
@@ -103,7 +103,7 @@ export function MachineCurrentStatusPanel({
         className,
       )}
     >
-      <div className="machine-detail-panel-heading mb-2 flex min-h-[2.5rem] flex-wrap items-start justify-between gap-2">
+      <div className="machine-detail-panel-heading mb-2 flex min-h-[2.5rem] flex-wrap items-start justify-between gap-2 max-sm:mb-1 max-sm:min-h-0 max-sm:gap-1">
         <div>
           <h3 className="text-sm font-bold uppercase tracking-wider text-foreground md:text-base">
             {t("Status atual da máquina")}
@@ -124,7 +124,7 @@ export function MachineCurrentStatusPanel({
 
       <dl
         className={cn(
-          "grid min-h-0 shrink-0 grid-cols-1 gap-2 sm:grid-cols-2",
+          "grid min-h-0 shrink-0 grid-cols-1 gap-2 sm:grid-cols-2 max-sm:grid-cols-2 max-sm:gap-1.5",
           compactNormal
             ? "lg:grid-cols-3 lg:content-start"
             : "machine-detail-facts lg:grid-cols-3 lg:grid-rows-1 lg:items-stretch",
@@ -133,15 +133,15 @@ export function MachineCurrentStatusPanel({
         <div
           className={cn(
             compactNormal
-              ? "rounded-lg border p-2.5"
-              : "rounded-lg border p-2.5 sm:col-span-2 lg:col-span-1 lg:h-full",
+              ? "rounded-lg border p-2.5 max-sm:col-span-2 max-sm:p-2"
+              : "rounded-lg border p-2.5 sm:col-span-2 lg:col-span-1 lg:h-full max-sm:col-span-2 max-sm:p-2",
             isStopped ? "border-danger/30 bg-danger/10" : "border-success/30 bg-success/10",
           )}
         >
-          <dt className="text-xs uppercase text-muted-foreground">{t("Condição operacional")}</dt>
+          <dt className="text-xs uppercase text-muted-foreground max-sm:text-[11px]">{t("Condição operacional")}</dt>
           <dd
             className={cn(
-              compactNormal ? "mt-1 text-lg font-black" : "mt-1 text-xl font-black",
+              compactNormal ? "mt-1 text-lg font-black max-sm:mt-0.5" : "mt-1 text-xl font-black max-sm:mt-0.5 max-sm:text-lg",
               isStopped ? "text-danger" : "text-success",
             )}
           >
@@ -165,14 +165,14 @@ export function MachineCurrentStatusPanel({
 
         <div
           className={cn(
-            "rounded-lg border border-border bg-muted/20 p-2.5",
+            "rounded-lg border border-border bg-muted/20 p-2.5 max-sm:min-w-0 max-sm:p-2",
             !compactNormal && "lg:h-full",
           )}
         >
-          <dt className="text-xs uppercase text-muted-foreground">
+          <dt className="text-xs uppercase text-muted-foreground max-sm:text-[10px] max-sm:leading-tight">
             {t("Última alteração de status")}
           </dt>
-          <dd className="mt-1 font-mono text-sm text-foreground md:text-base">
+          <dd className="mt-1 font-mono text-sm text-foreground md:text-base max-sm:mt-0.5 max-sm:break-words max-sm:text-[11px] max-sm:leading-snug">
             {formatDateTime(machine.lastStatusChangedAt)}
           </dd>
         </div>
@@ -180,12 +180,12 @@ export function MachineCurrentStatusPanel({
         {isStopped && activeStoppedAt && (
           <div
             className={cn(
-              "rounded-lg border border-warning/30 bg-warning/10 p-2.5",
+              "rounded-lg border border-warning/30 bg-warning/10 p-2.5 max-sm:min-w-0 max-sm:p-2",
               !compactNormal && "lg:h-full",
             )}
           >
-            <dt className="text-xs uppercase text-muted-foreground">{t("Falha iniciada em")}</dt>
-            <dd className="mt-1 font-mono text-sm text-foreground md:text-base">
+            <dt className="text-xs uppercase text-muted-foreground max-sm:text-[10px] max-sm:leading-tight">{t("Falha iniciada em")}</dt>
+            <dd className="mt-1 font-mono text-sm text-foreground md:text-base max-sm:mt-0.5 max-sm:break-words max-sm:text-[11px] max-sm:leading-snug">
               {formatDateTime(activeStoppedAt)}
             </dd>
           </div>
@@ -194,11 +194,11 @@ export function MachineCurrentStatusPanel({
         {!isStopped && (
           <div
             className={cn(
-              "rounded-lg border border-border bg-muted/20 p-2.5",
+              "rounded-lg border border-border bg-muted/20 p-2.5 max-sm:min-w-0 max-sm:p-2",
               compactNormal ? "" : "sm:col-span-2 lg:col-span-1 lg:h-full",
             )}
           >
-            <dt className="text-xs uppercase text-muted-foreground">{t("Última ocorrência")}</dt>
+            <dt className="text-xs uppercase text-muted-foreground max-sm:text-[10px] max-sm:leading-tight">{t("Última ocorrência")}</dt>
             <dd
               className={cn(
                 "mt-1 font-bold text-foreground",
@@ -218,10 +218,10 @@ export function MachineCurrentStatusPanel({
       </dl>
 
       {isStopped && activeStoppedAt && (
-        <dl className="mt-1.5 shrink-0">
-          <div className="rounded-lg border border-danger/40 bg-danger/15 p-2.5">
-            <dt className="text-xs uppercase text-muted-foreground">{t("Tempo total em falha")}</dt>
-            <dd className="mt-2 text-[clamp(2rem,3vw,3.25rem)] font-black leading-none text-danger">
+        <dl className="mt-1.5 shrink-0 max-sm:mt-1">
+          <div className="rounded-lg border border-danger/40 bg-danger/15 p-2.5 max-sm:p-2">
+            <dt className="text-xs uppercase text-muted-foreground max-sm:text-[10px] max-sm:leading-tight">{t("Tempo total em falha")}</dt>
+            <dd className="mt-2 text-[clamp(2rem,3vw,3.25rem)] font-black leading-none text-danger max-sm:mt-1 max-sm:text-[clamp(1.5rem,6vw,2rem)]">
               {formatMachineStoppedDurationMinutes(stoppedMin)}
             </dd>
           </div>

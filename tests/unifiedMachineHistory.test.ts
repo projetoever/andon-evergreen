@@ -256,7 +256,7 @@ test("status e chamado alinham os temporizadores na zona superior", async () => 
   assert.match(callPanel, /lg:auto-rows-fr/);
   assert.doesNotMatch(statusPanel, /grid min-h-0 flex-1 content-start/);
   assert.doesNotMatch(callPanel, /grid min-h-0 flex-1 content-start/);
-  assert.match(statusPanel, /<dl className="mt-1\.5 shrink-0">/);
+  assert.match(statusPanel, /<dl className="mt-1\.5 shrink-0 max-sm:mt-1">/);
   assert.match(callPanel, /<dl className="mt-1\.5 grid shrink-0/);
   assert.match(statusPanel, /Tempo total em falha/);
   assert.match(callPanel, /label=\{t\("Aguardando"\)\}/);

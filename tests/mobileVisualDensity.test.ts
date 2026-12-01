@@ -89,3 +89,77 @@ test("MOB 1.2: operational overview and other modules conserve height without hi
   assert.match(modules, /p-3 text-left sm:p-6/);
   assert.match(modules, /const permitted = module\.available && module\.enabled && module\.allowed/);
 });
+
+
+test("MOB 1.4: machine detail header has one clock, concise touch controls and original desktop contract", async () => {
+  const header = await source("components/machines/MachineDetailHeader.tsx");
+  assert.equal((header.match(/<ClockDisplay \/>/g) ?? []).length, 1);
+  assert.match(header, /xl:grid-cols-\[minmax\(0,1fr\)_auto\]/);
+  assert.match(header, /line-clamp-2/);
+  assert.match(header, /aria-label=\{machineName\}/);
+  assert.match(header, /max-sm:pr-\[5\.5rem\]/);
+  assert.match(header, /max-sm:absolute max-sm:right-2\.5 max-sm:top-3/);
+  assert.match(header, /max-sm:flex-nowrap max-sm:gap-1\.5 max-sm:overflow-x-auto/);
+  assert.match(header, /max-sm:\[&>div\]:flex-nowrap/);
+  assert.match(header, /to="\/machines\/\$machineId\/call-history"/);
+  assert.match(header, /onClick=\{onToggleScreenLock\}/);
+  assert.match(header, /onClick=\{onToggleMachineSound\}/);
+  assert.match(header, /<MachineStatusBadge/);
+  assert.match(header, /<AndonStatusBadge/);
+  assert.match(header, /<ProductionModeBadge/);
+});
+
+test("MOB 1.4: machine operational timeline stays complete in compact two-column phone layout", async () => {
+  const status = await source("components/machines/MachineCurrentStatusPanel.tsx");
+  assert.match(status, /grid-cols-1 gap-2 sm:grid-cols-2 max-sm:grid-cols-2 max-sm:gap-1\.5/);
+  assert.match(status, /max-sm:col-span-2 max-sm:p-2/);
+  for (const key of ["Condição operacional", "Última alteração de status", "Falha iniciada em",
+    "Tempo total em falha", "Última ocorrência"])
+    assert.ok(status.includes(key), key);
+  assert.match(status, /formatMachineStoppedDurationMinutes\(stoppedMin\)/);
+  assert.match(status, /calculateMachineStoppedMinutes\(machine\)/);
+  assert.match(status, /max-sm:text-\[clamp\(1\.5rem,6vw,2rem\)\]/);
+  assert.match(status, /<InfoHint/);
+});
+
+test("MOB 1.4: machine call, schedule and sector actions retain meaning and permissions on phone", async () => {
+  const [call, schedule, actions, page] = await Promise.all([
+    source("components/machines/MachineCurrentCallPanel.tsx"),
+    source("components/machines/ProductionSchedulePanel.tsx"),
+    source("components/machines/MachineActionPanel.tsx"),
+    source("pages/MachineDetailPage.tsx"),
+  ]);
+  for (const key of ["Motivo do chamado", "Especialidade", "Criticidade", "Aberto em",
+    "Atendido em", "Condição atual da máquina", "Condição ao abrir", "Descrição"])
+    assert.ok(call.includes(key), key);
+  assert.match(call, /max-sm:flex-col max-sm:gap-0\.5/);
+  assert.match(call, /<span className="max-sm:hidden">\{t\("Criticidade"\)\}: <\/span>/);
+  for (const key of ["Aguardando", "Em atendimento", "Acompanhamento", "Total"])
+    assert.ok(call.includes(key), key);
+  assert.match(schedule, /onChange\("scheduled"\)/);
+  assert.match(schedule, /onChange\("not_scheduled"\)/);
+  assert.match(schedule, /max-sm:min-h-11/);
+  assert.match(actions, /max-sm:!min-h-14 max-sm:text-sm/);
+  assert.match(actions, /onOpenSubtype=\{onOpenSubtype\}/);
+  assert.match(actions, /onOpenReason\?\.\(reason\.id\)/);
+  assert.match(page, /requestProductionModeChange\(productionMode\)/);
+  assert.match(page, /<MachineCurrentStatusPanel/);
+  assert.match(page, /<MachineCurrentCallPanel/);
+});
+
+test("MOB 1.4: larger dashboard typography is isolated inside phone-only cards", async () => {
+  const card = await source("components/machines/MachineCard.tsx");
+  const start = card.indexOf('data-mobile-machine-card="true"');
+  const end = card.indexOf('"relative isolate hidden h-full', start);
+  assert.ok(start > 0 && end > start);
+  const mobile = card.slice(start, end);
+  const desktop = card.slice(end);
+  assert.match(mobile, /text-2xl font-black leading-tight tracking-tight/);
+  assert.match(mobile, /text-\[13px\] font-bold leading-4 line-clamp-2/);
+  assert.match(mobile, /text-\[11px\] font-bold text-muted-foreground/);
+  assert.match(mobile, /text-xs leading-tight text-muted-foreground/);
+  assert.match(desktop, /2xl:gap-2 2xl:p-2\.5/);
+  assert.match(desktop, /<MachineStatusBadge/);
+  assert.match(desktop, /<AndonStatusBadge/);
+  assert.match(desktop, /<ProductionModeBadge/);
+});

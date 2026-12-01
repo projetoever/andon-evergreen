@@ -39,7 +39,7 @@ interface TimerMetricProps {
 function TimerMetric({ label, value, tone = "foreground" }: TimerMetricProps) {
   return (
     <div className="min-w-0 [container-type:inline-size]">
-      <dt className="text-xs uppercase text-muted-foreground">{label}</dt>
+      <dt className="text-xs uppercase text-muted-foreground max-sm:text-[11px]">{label}</dt>
       <dd
         className={cn(
           "mt-1 whitespace-nowrap pb-0.5 text-[clamp(1rem,10cqw,2.5rem)] font-black leading-none",
@@ -108,17 +108,17 @@ export function MachineCurrentCallPanel({
   return (
     <div
       className={cn(
-        "machine-detail-call flex h-full min-h-0 flex-col overflow-y-auto rounded-xl border border-border bg-card p-2 pb-3 shadow-md",
+        "machine-detail-call flex h-full min-h-0 flex-col overflow-y-auto rounded-xl border border-border bg-card p-2 pb-3 shadow-md max-sm:pb-2",
         className,
       )}
     >
-      <div className="machine-detail-panel-heading mb-2 flex min-h-[2.5rem] min-w-0 flex-wrap items-start justify-between gap-1">
+      <div className="machine-detail-panel-heading mb-2 flex min-h-[2.5rem] min-w-0 flex-wrap items-start justify-between gap-1 max-sm:mb-1 max-sm:min-h-0 max-sm:flex-col max-sm:gap-0.5">
         <h3 className="text-sm font-bold uppercase tracking-wider text-foreground md:text-base">
           {t("Chamado atual")}
         </h3>
-        <CallIdLabel callId={call.id} className="text-right" />
+        <CallIdLabel callId={call.id} className="text-right max-sm:text-left max-sm:break-all" />
       </div>
-      <dl className="machine-detail-facts grid min-h-0 shrink-0 grid-cols-2 gap-x-3 gap-y-1.5 text-sm lg:grid-cols-3 lg:auto-rows-fr">
+      <dl className="machine-detail-facts grid min-h-0 shrink-0 grid-cols-2 gap-x-3 gap-y-1.5 text-sm lg:grid-cols-3 lg:auto-rows-fr max-sm:gap-x-2 max-sm:gap-y-1.5">
         <div>
           <dt className="text-xs uppercase text-muted-foreground">
             {t(call.callReasonSnapshot ? "Motivo do chamado" : "Categoria")}
@@ -151,7 +151,7 @@ export function MachineCurrentCallPanel({
               getCriticalityColorClass(call.criticality)
             }
           >
-            {t("Criticidade")}: {t(getCriticalityLabel(call.criticality))}
+            <span className="max-sm:hidden">{t("Criticidade")}: </span>{t(getCriticalityLabel(call.criticality))}
           </dd>
         </div>
         <div>
@@ -200,7 +200,7 @@ export function MachineCurrentCallPanel({
         )}
       </dl>
 
-      <dl className="mt-1.5 grid shrink-0 grid-cols-2 gap-x-4 gap-y-2 rounded-xl border border-border/60 bg-muted/20 p-3 lg:grid-cols-4">
+      <dl className="mt-1.5 grid shrink-0 grid-cols-2 gap-x-4 gap-y-2 rounded-xl border border-border/60 bg-muted/20 p-3 lg:grid-cols-4 max-sm:gap-x-2 max-sm:gap-y-2 max-sm:p-2">
         <TimerMetric
           label={t("Aguardando")}
           value={formatMachinePanelDurationMinutes(waiting)}

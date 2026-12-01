@@ -166,7 +166,7 @@ export function MachineCard({ machine, productionPriorityRank = null, highlightI
           className="flex min-h-[126px] min-w-0 flex-1 flex-col gap-1.5 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <div className="flex min-w-0 items-start justify-between gap-1">
-            <strong className="min-w-0 break-all text-xl font-black leading-tight tracking-tight">{machine.id}</strong>
+            <strong className="min-w-0 break-all text-2xl font-black leading-tight tracking-tight">{machine.id}</strong>
             {productionPriorityRank !== null && (
               <span className="shrink-0 rounded-full border border-orange-500/50 bg-orange-500/10 px-1.5 py-0.5 text-[10px] font-black leading-none text-orange-400">
                 P{productionPriorityRank}
@@ -174,12 +174,12 @@ export function MachineCard({ machine, productionPriorityRank = null, highlightI
             )}
           </div>
           <span
-            className="min-h-[2rem] min-w-0 break-words text-[11px] font-bold leading-4 line-clamp-2 [overflow-wrap:anywhere]"
+            className="min-h-[2rem] min-w-0 break-words text-[13px] font-bold leading-4 line-clamp-2 [overflow-wrap:anywhere]"
             title={machine.name}
           >
             {machine.name}
           </span>
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-bold text-muted-foreground">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] font-bold text-muted-foreground">
             <span className="inline-flex items-center gap-1" title={t(getMachineStatusLabel(machine.machineStatus))}
               aria-label={`${t("Máquina")}: ${t(getMachineStatusLabel(machine.machineStatus))}`}>
               <span aria-hidden="true" className={cn("h-2 w-2 shrink-0 rounded-full",
@@ -200,19 +200,19 @@ export function MachineCard({ machine, productionPriorityRank = null, highlightI
           </div>
           {currentCall && (
             <div className="min-w-0 rounded-md bg-muted/40 px-1.5 py-1">
-              <span className="block min-w-0 break-words text-[11px] font-black leading-4 line-clamp-2 [overflow-wrap:anywhere]"
+              <span className="block min-w-0 break-words text-xs font-black leading-4 line-clamp-2 [overflow-wrap:anywhere]"
                 title={currentCallIdentity?.label} data-call-id={currentCall.id}>
                 {currentCallIdentity?.label}
               </span>
             </div>
           )}
           {machine.machineStatus === "stopped" && currentCall && callElapsedLabel && callElapsedMinutes !== null && (
-            <span className="block min-w-0 truncate text-[10px] text-info"
+            <span className="block min-w-0 truncate text-xs text-info"
               title={`${callElapsedLabel}: ${formatDurationMinutes(callElapsedMinutes)}`}>
               {callElapsedLabel}: {formatDurationMinutes(callElapsedMinutes)}
             </span>
           )}
-          <div className="mt-auto flex min-w-0 items-center justify-between gap-1 border-t border-border/50 pt-1 text-[10px] leading-tight text-muted-foreground">
+          <div className="mt-auto flex min-w-0 items-center justify-between gap-1 border-t border-border/50 pt-1 text-xs leading-tight text-muted-foreground">
             <span className="min-w-0 truncate" title={machine.machineStatus === "stopped" ? `${t("Tempo de parada")}: ${formatDurationMinutes(stoppedMin)}` : currentCall ? mobileCallLabel : lastOccurrenceDetails}>
               {machine.machineStatus === "stopped"
                 ? isNotScheduled
@@ -228,7 +228,7 @@ export function MachineCard({ machine, productionPriorityRank = null, highlightI
         {visibleOperatorNote && (
           <button type="button" onClick={() => setOperatorNoteOpen(true)}
             aria-label={t("Informação do operador")} title={visibleOperatorNote}
-            className="mt-1 inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-md border border-warning/30 bg-warning/10 px-2 text-[10px] font-bold text-warning">
+            className="mt-1 inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-md border border-warning/30 bg-warning/10 px-2 text-[11px] font-bold text-warning">
             <MessageSquareText aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             <span className="min-w-0 truncate">{operatorNoteSummary}</span>
           </button>
