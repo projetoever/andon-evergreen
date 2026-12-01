@@ -1200,7 +1200,6 @@
   ["Campo registrado na ocorrência. Ausência de valor aparece como —. O resumo apresenta dados individuais, não resultados consolidados do BI.","Field stored for this call. Missing values appear as —. The summary is per call, not aggregated BI results.","此呼叫的記錄欄位；缺值顯示 —。摘要為單一呼叫資料，非彙總 BI 結果。"],
   ["Resumo do chamado","Call summary","呼叫摘要"],
   ["Mostra os dados autorizados deste chamado. Os horários e a classificação refletem os registros disponíveis; os detalhes operacionais e o BI são apresentados separadamente.","Shows authorized call details. Times and classification reflect available records; operational details and BI analysis are separate.","顯示已授權的呼叫資料；時間及分類依現有記錄，作業細節與 BI 分開顯示。"],
-  ["Histórico Global","Global History","全域歷史"],
   ["Consulte ocorrências autorizadas, responsáveis, cronologia, paradas e relação potencial com indicadores. Os filtros determinam os registros mostrados e exportados.","Review authorized calls, responsible parties, timelines, downtime and potential KPI links. Filters control displayed and exported records.","查看授權呼叫、責任人、時間線、停機及潛在指標關聯。篩選條件決定顯示與匯出的記錄。"],
   ["Os filtros precisam ser aplicados para atualizar a consulta. A lista é paginada; o resumo considera todos os registros autorizados que atendem aos filtros aplicados.","Apply filters to refresh results. The list is paginated; the summary covers all authorized matching calls.","套用篩選條件以更新結果。清單分頁，摘要涵蓋所有符合條件的授權呼叫。"],
   ["Ordenação dos chamados","Call ordering","呼叫排序"],
