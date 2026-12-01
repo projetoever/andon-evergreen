@@ -11,7 +11,7 @@ test("MOB 1.2: ANDON presents a compact heading and horizontal tool strip on pho
     source("components/layout/LanguageSelector.tsx"),
   ]);
   assert.match(dashboard, /grid-cols-\[minmax\(0,1fr\)_auto\]/);
-  assert.match(dashboard, /col-start-2 row-start-1 justify-self-end/);
+  assert.match(dashboard, /max-sm:col-start-2 max-sm:row-start-1 max-sm:justify-self-end/);
   assert.match(dashboard, /max-sm:overflow-x-auto max-sm:overscroll-x-contain/);
   assert.match(dashboard, /ModuleNavigation showModuleLinks/);
   assert.match(dashboard, /LanguageSelector mobileCompact/);
