@@ -465,6 +465,8 @@ export function DashboardPage() {
         <StatusSummaryBar />
       </div>
 
+      {/* MOB 1.3: phone/tablet header isolated from desktop sizing and navigation. */}
+      <div className="lg:hidden">
       <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <div className="min-w-0 justify-self-start">
           <h2 className="text-base font-bold uppercase tracking-wide text-foreground sm:text-lg md:text-xl">
@@ -555,6 +557,99 @@ export function DashboardPage() {
             <Settings className="h-4 w-4" />
           </button>
         </div>
+      </div>
+      </div>
+      {/* Exact pre-MOB 1.2 desktop header, retained as a direct flex child. */}
+      <div className="hidden lg:contents">
+      <div className="grid shrink-0 grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <div className="min-w-0 justify-self-start">
+          <h2 className="text-lg font-bold uppercase tracking-wide text-foreground md:text-xl">
+            {t("Máquinas")}
+          </h2>
+        </div>
+        <div className="row-start-3 justify-self-center sm:col-span-2 sm:row-start-2 md:col-span-1 md:col-start-2 md:row-start-1">
+          <ClockDisplay />
+        </div>
+        <div className="row-start-2 flex max-w-full flex-wrap items-center justify-start gap-2 sm:col-start-2 sm:row-start-1 sm:justify-end sm:justify-self-end md:col-start-3">
+          <LanguageSelector />
+          <button
+            type="button"
+            title={t(attentionMode === "discreet" ? "Ativar destaque intenso dos cards" : "Ativar destaque discreto dos cards")}
+            aria-label={t(attentionMode === "discreet" ? "Ativar destaque intenso dos cards" : "Ativar destaque discreto dos cards")}
+            aria-pressed={attentionMode === "highlighted"}
+            onClick={toggleAttentionMode}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-card px-2 text-xs font-bold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Eye className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden 2xl:inline">
+              {t(attentionMode === "highlighted" ? "Destacado" : "Discreto")}
+            </span>
+          </button>
+          <ModuleNavigation showModuleLinks />
+          {audioUnlocked && (
+            <button
+              type="button"
+              title={
+                dashboardSoundMuted
+                  ? t("Reativar som do dashboard")
+                  : t("Silenciar som do dashboard")
+              }
+              aria-label={
+                dashboardSoundMuted
+                  ? t("Reativar som do dashboard")
+                  : t("Silenciar som do dashboard")
+              }
+              onClick={handleToggleDashboardSound}
+              disabled={dashboardSoundSyncing || !dashboardSoundStateLoaded}
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-3 text-xs font-bold uppercase tracking-wide text-muted-foreground transition hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {dashboardSoundMuted ? (
+                <VolumeX className="h-4 w-4" />
+              ) : (
+                <Volume2 className="h-4 w-4" />
+              )}
+              <span className="hidden xl:inline">
+                {dashboardSoundMuted ? t("Som silenciado") : t("Silenciar som")}
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            title={t("Configurar sons do ANDON")}
+            aria-label={t("Configurar sons do ANDON")}
+            onClick={() => {
+              if (!access) {
+                toast.error(t("Não foi possível verificar as permissões administrativas."));
+                return;
+              }
+              if (access.centralAccessEnabled) {
+                // A central primary Admin must be authenticated on the API, not
+                // inferred from an old local Admin token or a role label.
+                void accessRequest<AccessState>("/session")
+                  .then((state) => {
+                    const principal = state.principal;
+                    const canOpenSettings = principal?.purpose === "normal" &&
+                      (principal.isPrimaryAdmin || principal.permissions?.includes("andon.settings.open"));
+                    if (canOpenSettings) {
+                      void navigate({ to: "/andon/admin" });
+                    } else {
+                      toast.error(t("Sem permissão para configurar o ANDON."));
+                    }
+                  })
+                  .catch(() => toast.error(t("Não foi possível verificar o acesso central.")));
+              } else {
+                isAdminAuthenticated()
+                  ? void navigate({ to: "/andon/admin" })
+                  : setAdminLoginOpen(true);
+              }
+            }}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition hover:text-foreground"
+          >
+            <Settings className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
       </div>
 
       {access && (
