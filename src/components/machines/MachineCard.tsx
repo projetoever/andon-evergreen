@@ -1,7 +1,7 @@
 import { ui } from "@/i18n/translate";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { AlertTriangle, Bell, MessageSquareText, Wrench } from "lucide-react";
+import { AlertTriangle, Bell, ChevronRight, MessageSquareText, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import {
@@ -33,6 +33,9 @@ import {
   getAlertLevel,
   getCallSubtypeLabel,
   getDashboardCardAttentionTone,
+  getMachineStatusLabel,
+  getAndonStatusLabel,
+  getProductionModeLabel,
 } from "@/utils/statusUtils";
 
 interface MachineCardProps {
@@ -129,11 +132,111 @@ export function MachineCard({ machine, productionPriorityRank = null, highlightI
   );
   const compactBadgeClass =
     "min-w-fit shrink-0 whitespace-nowrap gap-1 px-1.5 py-0.5 text-[9px] leading-none tracking-normal sm:text-[10px] 2xl:text-[11px]";
+  const mobileAndonStatus = currentCall?.status ?? machine.andonStatus;
+  const mobileAndonTone =
+    mobileAndonStatus === "open" ? "bg-warning" :
+    mobileAndonStatus === "in_progress" || mobileAndonStatus === "post_maintenance" ? "bg-info" :
+    mobileAndonStatus === "finished" ? "bg-success" : "bg-muted-foreground";
+  const mobileCallLabel = mobileAndonStatus === "none" ? t("Sem chamado") :
+    mobileAndonStatus === "open" ? t("Abertos") :
+    mobileAndonStatus === "in_progress" ? t("Em atendimento") :
+    mobileAndonStatus === "post_maintenance" ? t("Acompanhamento") :
+    t("ANDON");
+
 
   return (
-    <div
-      className={cn(
-        "relative isolate flex h-full min-h-0 flex-col gap-1.5 overflow-visible rounded-xl border-2 bg-card p-2 shadow-md transition-all 2xl:gap-2 2xl:p-2.5",
+    <>
+      {/* One full-card touch target; detailed industrial states remain on the
+          machine screen, while critical state and active-call context stay visible. */}
+      <article
+        data-mobile-machine-card="true"
+        className={cn(
+          "relative flex min-w-0 flex-col rounded-xl border-2 bg-card p-2 shadow-sm sm:hidden",
+          machine.machineStatus === "stopped" && !isNotScheduled ? "border-danger/70" : "border-border",
+          isNotScheduled && "bg-muted/20",
+          productionPriorityRank !== null && "border-orange-500/65",
+          isCritical && "ring-1 ring-danger",
+          isWarning && !isCritical && "ring-1 ring-warning",
+        )}
+      >
+        <Link
+          to="/machines/$machineId"
+          params={{ machineId: machine.id }}
+          aria-label={`${t("Ver Máquina")} ${machine.id} — ${machine.name}. ${t(getMachineStatusLabel(machine.machineStatus))}. ANDON: ${t(getAndonStatusLabel(mobileAndonStatus))}. ${t(getProductionModeLabel(machine.productionMode))}${currentCallIdentity?.label ? ` — ${currentCallIdentity.label}` : ""}`}
+          className="flex min-h-[126px] min-w-0 flex-1 flex-col gap-1.5 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <div className="flex min-w-0 items-start justify-between gap-1">
+            <strong className="min-w-0 break-all text-xl font-black leading-tight tracking-tight">{machine.id}</strong>
+            {productionPriorityRank !== null && (
+              <span className="shrink-0 rounded-full border border-orange-500/50 bg-orange-500/10 px-1.5 py-0.5 text-[10px] font-black leading-none text-orange-400">
+                P{productionPriorityRank}
+              </span>
+            )}
+          </div>
+          <span
+            className="min-h-[2rem] min-w-0 break-words text-[11px] font-bold leading-4 line-clamp-2 [overflow-wrap:anywhere]"
+            title={machine.name}
+          >
+            {machine.name}
+          </span>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-bold text-muted-foreground">
+            <span className="inline-flex items-center gap-1" title={t(getMachineStatusLabel(machine.machineStatus))}
+              aria-label={`${t("Máquina")}: ${t(getMachineStatusLabel(machine.machineStatus))}`}>
+              <span aria-hidden="true" className={cn("h-2 w-2 shrink-0 rounded-full",
+                machine.machineStatus === "running" ? "bg-success" : "bg-danger")} />
+              {t("Máquina")}
+            </span>
+            <span className="inline-flex items-center gap-1" title={t(getAndonStatusLabel(mobileAndonStatus))}
+              aria-label={`ANDON: ${t(getAndonStatusLabel(mobileAndonStatus))}`}>
+              <span aria-hidden="true" className={cn("h-2 w-2 shrink-0 rounded-full", mobileAndonTone)} />
+              ANDON
+            </span>
+            <span className="inline-flex items-center gap-1" title={t(getProductionModeLabel(machine.productionMode))}
+              aria-label={`${t("Produção")}: ${t(getProductionModeLabel(machine.productionMode))}`}>
+              <span aria-hidden="true" className={cn("h-2 w-2 shrink-0 rounded-full",
+                isNotScheduled ? "bg-muted-foreground" : "bg-success")} />
+              {t("Produção")}
+            </span>
+          </div>
+          {currentCall && (
+            <div className="min-w-0 rounded-md bg-muted/40 px-1.5 py-1">
+              <span className="block min-w-0 break-words text-[11px] font-black leading-4 line-clamp-2 [overflow-wrap:anywhere]"
+                title={currentCallIdentity?.label} data-call-id={currentCall.id}>
+                {currentCallIdentity?.label}
+              </span>
+            </div>
+          )}
+          {machine.machineStatus === "stopped" && currentCall && callElapsedLabel && callElapsedMinutes !== null && (
+            <span className="block min-w-0 truncate text-[10px] text-info"
+              title={`${callElapsedLabel}: ${formatDurationMinutes(callElapsedMinutes)}`}>
+              {callElapsedLabel}: {formatDurationMinutes(callElapsedMinutes)}
+            </span>
+          )}
+          <div className="mt-auto flex min-w-0 items-center justify-between gap-1 border-t border-border/50 pt-1 text-[10px] leading-tight text-muted-foreground">
+            <span className="min-w-0 truncate" title={machine.machineStatus === "stopped" ? `${t("Tempo de parada")}: ${formatDurationMinutes(stoppedMin)}` : currentCall ? mobileCallLabel : lastOccurrenceDetails}>
+              {machine.machineStatus === "stopped"
+                ? isNotScheduled
+                  ? `${t("Fora de produção")} · ${formatDurationMinutes(stoppedMin)}`
+                  : `${t("Em falha")}: ${formatDurationMinutes(stoppedMin)}`
+                : currentCall && callElapsedLabel && callElapsedMinutes !== null
+                  ? `${callElapsedLabel}: ${formatDurationMinutes(callElapsedMinutes)}`
+                  : formatElapsedSince(lastOccurrence?.occurredAt, undefined, t("Sem ocorrência"))}
+            </span>
+            <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+          </div>
+        </Link>
+        {visibleOperatorNote && (
+          <button type="button" onClick={() => setOperatorNoteOpen(true)}
+            aria-label={t("Informação do operador")} title={visibleOperatorNote}
+            className="mt-1 inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-md border border-warning/30 bg-warning/10 px-2 text-[10px] font-bold text-warning">
+            <MessageSquareText aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+            <span className="min-w-0 truncate">{operatorNoteSummary}</span>
+          </button>
+        )}
+      </article>
+      <div
+        className={cn(
+          "relative isolate hidden h-full min-h-0 flex-col gap-1.5 overflow-visible rounded-xl border-2 bg-card p-2 shadow-md transition-all sm:flex 2xl:gap-2 2xl:p-2.5",
         highlightIndividualPriority && productionPriorityRank !== null && "ring-2 ring-orange-500/70 ring-offset-1 ring-offset-background",
         cardAttentionTone === null && !isCritical && !isWarning && "andon-palette-machine-card",
         attentionMode === "highlighted" && cardAttentionTone === "danger" && "andon-card-highlighted-danger",
@@ -284,6 +387,7 @@ export function MachineCard({ machine, productionPriorityRank = null, highlightI
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+      </div>
+    </>
   );
 }

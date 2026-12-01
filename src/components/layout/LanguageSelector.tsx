@@ -10,7 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export function LanguageSelector({ compact = false }: { compact?: boolean }) {
+export function LanguageSelector({ compact = false, mobileCompact = false }: { compact?: boolean; mobileCompact?: boolean }) {
   const { language, setLanguage, t } = useLanguage();
   const { theme, setTheme } = useTheme();
   const toggleLabel = t(theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro");
@@ -33,11 +33,13 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
         className={
           compact
             ? "h-11 w-11 shrink-0 justify-center border-border sm:h-9 sm:w-9 bg-card p-0 text-foreground [&>svg:last-child]:hidden"
-            : "h-11 w-auto shrink-0 gap-1.5 border-border sm:h-9 bg-card px-2 text-xs font-bold text-foreground"
+            : mobileCompact
+              ? "h-11 w-11 shrink-0 justify-center gap-0 border-border bg-card p-0 text-foreground [&>svg:last-child]:hidden sm:h-9 sm:w-auto sm:gap-1.5 sm:px-2 sm:text-xs sm:font-bold sm:[&>svg:last-child]:block"
+              : "h-11 w-auto shrink-0 gap-1.5 border-border sm:h-9 bg-card px-2 text-xs font-bold text-foreground"
         }
       >
         <Globe2 className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className={compact ? "sr-only" : undefined}>
+        <span className={compact ? "sr-only" : mobileCompact ? "sr-only sm:not-sr-only" : undefined}>
           <SelectValue />
         </span>
       </SelectTrigger>

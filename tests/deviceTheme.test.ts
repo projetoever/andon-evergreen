@@ -44,7 +44,7 @@ test("UX-11: all module header language controls expose an accessible theme togg
     "src/pages/AndonBiPage.tsx",
     "src/pages/DashboardPriorityPage.tsx",
   ]) {
-    assert.match(await source(path), /<LanguageSelector(?: compact)?\s*\/>/, path);
+    assert.match(await source(path), /<LanguageSelector(?: compact| mobileCompact)?\s*\/>/, path);
   }
 });
 

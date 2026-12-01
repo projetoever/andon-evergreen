@@ -84,7 +84,7 @@ test("dashboard language choice is accessible and shared with machine and BI rou
     readFile(new URL("../src/pages/AndonBiPage.tsx", import.meta.url), "utf8"),
   ]);
   assert.match(root, /<LanguageProvider>\{children\}<\/LanguageProvider>/);
-  assert.match(dashboard, /<LanguageSelector \/>/);
+  assert.match(dashboard, /<LanguageSelector(?: mobileCompact)? \/>/);
   assert.match(selector, /aria-label=\{t\("Idioma da interface"\)\}/);
   assert.match(selector, /onValueChange=\{\(value\) => setLanguage\(/);
   assert.match(badges, /t\("Atender selecionado"\)/);

@@ -1,6 +1,6 @@
 import { ui } from "@/i18n/translate";
 import { useLanguage as useInterfaceLanguage } from "@/i18n/LanguageProvider";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight, Factory } from "lucide-react";
 import type { Machine } from "@/types/machine";
 import type { DashboardMachineOrderMode } from "@/types/systemSettings";
@@ -22,7 +22,7 @@ import { MachineCard } from "./MachineCard";
 
 const AUTO_RETURN_MS = 30_000;
 const GRID_CLASS =
-  "grid h-full min-h-0 grid-cols-1 items-stretch gap-3 overflow-visible p-2 sm:grid-cols-2 md:grid-cols-3 lg:gap-1.5 lg:grid-cols-5 lg:grid-rows-[repeat(3,minmax(0,1fr))] xl:grid-cols-7 xl:grid-rows-2 2xl:gap-2";
+  "contents lg:grid lg:h-full lg:min-h-0 lg:grid-cols-5 lg:grid-rows-[repeat(3,minmax(0,1fr))] lg:items-stretch lg:gap-1.5 lg:overflow-visible lg:p-2 xl:grid-cols-7 xl:grid-rows-2 2xl:gap-2";
 
 interface MachineGridProps {
   machines: Machine[];
@@ -166,7 +166,7 @@ export function MachineGrid({
 
   if (!hasOverflow) {
     return (
-      <div className={cn("h-full min-h-0", className)}>
+      <div className={cn("grid min-h-0 grid-cols-2 items-stretch gap-2 p-1.5 sm:grid-cols-2 md:grid-cols-3 lg:block lg:h-full lg:p-0", className)}>
         <MachinePageGrid machines={orderedMachines} priorityRanks={priorityRanks} attentionMode={attentionMode} />
       </div>
     );
@@ -177,11 +177,11 @@ export function MachineGrid({
   }
 
   return (
-    <div className={cn("relative h-full min-h-0 overflow-hidden", className)}>
+    <div className={cn("relative min-h-0 lg:h-full lg:overflow-hidden", className)}>
       <button
         type="button"
         onClick={handleSlideClick}
-        className="relative ml-auto z-20 mb-2 flex lg:absolute lg:right-0 lg:top-1/2 lg:mb-0 lg:-translate-y-1/2 items-center justify-center rounded-lg border border-border lg:rounded-l-lg lg:rounded-r-none lg:border-r-0 bg-card/95 px-1.5 py-3 text-muted-foreground opacity-70 shadow-lg backdrop-blur transition hover:opacity-100 hover:text-foreground"
+        className="relative ml-auto z-20 mb-2 hidden lg:absolute lg:flex lg:right-0 lg:top-1/2 lg:mb-0 lg:-translate-y-1/2 items-center justify-center rounded-lg border border-border lg:rounded-l-lg lg:rounded-r-none lg:border-r-0 bg-card/95 px-1.5 py-3 text-muted-foreground opacity-70 shadow-lg backdrop-blur transition hover:opacity-100 hover:text-foreground"
         title={
           pageIndex === 0
             ? ui("Ver {0} máquina(s) restante(s)", { 0: overflowCount })
@@ -200,13 +200,13 @@ export function MachineGrid({
         )}
       </button>
 
-      <div className="h-full min-h-0 w-full overflow-hidden">
+      <div className="min-h-0 w-full lg:h-full lg:overflow-hidden">
         <div
-          className="flex h-full min-h-0 w-full items-start lg:items-stretch transition-transform duration-500 ease-in-out"
-          style={{ transform: `translateX(-${pageIndex * 100}%)` }}
+          className="grid min-h-0 w-full grid-cols-2 items-stretch gap-2 p-1.5 sm:grid-cols-2 md:grid-cols-3 lg:flex lg:h-full lg:flex-row lg:items-stretch lg:gap-0 lg:p-0 lg:translate-x-[var(--dashboard-page-offset)] lg:transition-transform lg:duration-500 lg:ease-in-out"
+          style={{ "--dashboard-page-offset": `-${pageIndex * 100}%` } as CSSProperties}
         >
           {pages.map((page, index) => (
-            <div key={index} className={cn("min-h-0 w-full min-w-full shrink-0 lg:h-full", index !== pageIndex && "max-lg:h-0 max-lg:overflow-hidden")}>
+            <div key={index} className="contents lg:block lg:h-full lg:min-w-full lg:shrink-0">
               <MachinePageGrid machines={page} priorityRanks={priorityRanks} attentionMode={attentionMode} />
             </div>
           ))}
