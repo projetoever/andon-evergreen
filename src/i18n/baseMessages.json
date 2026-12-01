@@ -2238,5 +2238,270 @@
     "A candidatura corretiva não comprova participação efetiva em MTTR, MTBF ou outros KPIs.",
     "Corrective candidacy does not prove actual inclusion in MTTR, MTBF or other KPIs.",
     "矯正性候選資格不表示已計入 MTTR、MTBF 或其他 KPI。"
+  ],
+  [
+    "Indica a parada atribuída ao chamado, separando produção programada e períodos sem programação quando houver dados suficientes.",
+    "Explains the stop attributed to this call, separating scheduled and non-scheduled production when enough records exist.",
+    "說明歸屬此呼叫的停機；當資料足夠時區分排程與非排程生產期間。"
+  ],
+  [
+    "Uma parada física registrada não significa automaticamente tempo elegível nos indicadores consolidados do BI.",
+    "Recorded physical downtime does not automatically qualify for BI aggregate indicators.",
+    "已記錄的實際停機不代表自動符合 BI 彙總指標的計入條件。"
+  ],
+  [
+    "Tempo de parada associado a este chamado no histórico operacional.",
+    "Downtime linked to this call in the operational history.",
+    "作業歷史中與此呼叫相關的停機時間。"
+  ],
+  [
+    "Esse tempo não é necessariamente o downtime produtivo usado no BI, que depende do período programado e de intervalos válidos.",
+    "This is not necessarily the productive downtime used by BI, which depends on schedules and valid intervals.",
+    "這不一定等同 BI 所使用的生產停機時間，仍取決於排程與有效區間。"
+  ],
+  [
+    "Separa a parada física e o atendimento por contexto de produção, quando existem registros de programação suficientes.",
+    "Separates physical stops and service time by production context when sufficient scheduling data exists.",
+    "當排程資料足夠時，依生產狀態區分實際停機與維護時間。"
+  ],
+  [
+    "Produção não programada não é automaticamente indisponibilidade produtiva.",
+    "Unscheduled periods are not automatically productive unavailability.",
+    "非排程時段不會自動視為生產不可用。"
+  ],
+  [
+    "Relaciona os episódios de parada física com horários e durações documentados.",
+    "Lists physical stop episodes with documented times and durations.",
+    "列出有時間與時長紀錄的實際停機事件。"
+  ],
+  [
+    "Os intervalos podem se sobrepor e não devem ser somados sem aplicar a regra oficial de união de períodos.",
+    "Intervals can overlap and must not be summed without the official union-of-intervals rule.",
+    "區間可能重疊，未依官方區間合併規則不得直接相加。"
+  ],
+  [
+    "Mostra os principais marcos deste chamado com horários comprovados. Eventos de auditoria coincidentes não são novos atendimentos.",
+    "Shows main milestones with verified times. Simultaneous audit events are not new service actions.",
+    "顯示具佐證時間的主要節點；同時發生的稽核事件並非新的維護作業。"
+  ],
+  [
+    "A linha do tempo não substitui as sessões técnicas individuais nem o registro de auditoria.",
+    "The timeline does not replace individual technical sessions or the audit trail.",
+    "時間軸不能取代個別維護時段紀錄或稽核軌跡。"
+  ],
+  [
+    "Espera, atendimento, acompanhamento e total são medidas do andamento do chamado.",
+    "Waiting, service, follow-up and total describe the progress of this call.",
+    "等待、維護、追蹤與總時長用來描述呼叫進程。"
+  ],
+  [
+    "Alguns intervalos podem se sobrepor. Não some esses tempos nem interprete valor ausente como zero.",
+    "Some intervals may overlap. Do not add them or treat missing values as zero.",
+    "部分區間可能重疊；請勿相加，也不要將缺漏資料視為零。"
+  ],
+  [
+    "Quantidade de retornos à etapa de manutenção documentados neste chamado.",
+    "Count of documented returns to maintenance for this call.",
+    "此呼叫中有紀錄的返回維護次數。"
+  ],
+  [
+    "A taxa de retorno do BI é calculada a partir de uma coorte, não deste número isolado.",
+    "The BI return rate uses a cohort, not this isolated count.",
+    "BI 返工率依整體樣本群計算，不能只看此數值。"
+  ],
+  [
+    "Apresenta as sessões e o tempo individual de cada mantenedor, incluindo atendimento e acompanhamento.",
+    "Shows each technician's sessions and time, including maintenance and follow-up.",
+    "顯示各維護人員的作業時段及維護、追蹤時間。"
+  ],
+  [
+    "Atuações simultâneas não devem ser somadas como duração da parada da máquina.",
+    "Simultaneous technician work must not be added as machine downtime.",
+    "同時執行的維護作業不得加總為設備停機時間。"
+  ],
+  [
+    "Lista dos episódios de falha registrados para este chamado, com início, fim e classificação quando disponíveis.",
+    "Lists recorded failure episodes with start, end and classification when available.",
+    "列出已記錄的故障事件，以及可用的起訖時間與分類。"
+  ],
+  [
+    "Ocorrências sem data ou duração não devem ser reconstruídas ou confundidas com múltiplas paradas.",
+    "Events without a recorded date or duration must not be reconstructed or counted as separate stops.",
+    "缺少日期或時長的事件不得自行重建，也不能誤認為多次停機。"
+  ],
+  [
+    "Reúne textos registrados por operadores e técnicos; campos não preenchidos não são inventados.",
+    "Contains operator and technician notes; missing fields are not invented.",
+    "收集操作員與技術人員的備註；不補造未填寫的欄位。"
+  ],
+  [
+    "Essas observações dão contexto ao chamado, mas não substituem a classificação auditada da falha.",
+    "Notes provide context but do not replace the audited fault classification.",
+    "這些備註提供背景，但不能取代經稽核的故障分類。"
+  ],
+  [
+    "Mostra quem realizou as ações registradas, seus resultados e horários, mantendo os códigos técnicos consultáveis.",
+    "Shows who performed recorded actions, their results and times, while preserving technical codes.",
+    "顯示執行人員、操作結果及時間，並保留技術代碼供查閱。"
+  ],
+  [
+    "Um evento de auditoria comprova a ação, não representa nova parada ou novo chamado.",
+    "An audit event proves an action; it is not a new stop or call.",
+    "稽核事件用來證明操作，不代表新的停機或呼叫。"
+  ],
+  [
+    "Mostra evidências estruturais para entender como o chamado pode se relacionar aos indicadores.",
+    "Shows structural evidence of how this call may relate to indicators.",
+    "顯示結構性證據，協助理解此呼叫與指標的可能關聯。"
+  ],
+  [
+    "Somente o módulo BI confirma participação efetiva após período, filtro, causalidade e política analítica.",
+    "Only BI confirms actual inclusion after period, filtering, causality and analytical policy.",
+    "只有 BI 套用期間、篩選、因果與分析規則後才能確認是否計入。"
+  ],
+  [
+    "Totais dos chamados autorizados que correspondem aos filtros aplicados. Diferem do número de itens exibidos na página.",
+    "Counts all authorized calls matching applied filters, not just entries on the visible page.",
+    "統計符合目前篩選條件的所有授權呼叫，不只限於本頁顯示項目。"
+  ],
+  [
+    "Estas contagens descrevem chamados; não são taxas de MTTR, MTBF ou disponibilidade do módulo BI.",
+    "These are call counts, not BI MTTR, MTBF or availability rates.",
+    "這些是呼叫數量，並非 BI 的 MTTR、MTBF 或可用率。"
+  ],
+  [
+    "Mostra como os chamados filtrados estão distribuídos entre abertos, em atendimento, finalizados e cancelados.",
+    "Breaks down filtered calls by open, in service, closed and cancelled status.",
+    "依未結案、處理中、已結案及已取消狀態分組顯示呼叫。"
+  ],
+  [
+    "Mostra a distribuição dos chamados por categoria registrada no momento da abertura.",
+    "Breaks down calls by the category recorded when they were opened.",
+    "依開啟時記錄的分類顯示呼叫分布。"
+  ],
+  [
+    "Origem dos registros",
+    "Record origin",
+    "紀錄來源"
+  ],
+  [
+    "Chamados reais representam registros de operação. Testes do sistema são sinalizados separadamente; a seleção depende do filtro de origem.",
+    "Real calls are operational records. System tests are labeled separately and controlled by the origin filter.",
+    "真實呼叫代表作業紀錄；系統測試另行標示，並由來源篩選條件控制。"
+  ],
+  [
+    "Reúne dados oficiais de um único chamado: origem, situação, registros técnicos, paradas e histórico.",
+    "Combines official data for one call: origin, status, technical work, stops and history.",
+    "彙整單一呼叫的官方資料：來源、狀態、技術作業、停機及歷史。"
+  ],
+  [
+    "O resumo é individual. Os indicadores agregados devem ser conferidos no módulo BI.",
+    "This is an individual record. Check aggregated indicators in BI.",
+    "這是單筆紀錄；彙總指標請到 BI 模組查看。"
+  ],
+  [
+    "Consulta os chamados permitidos ao seu perfil e os detalha individualmente.",
+    "Browse calls permitted for your profile and inspect each one.",
+    "查詢您權限內的呼叫並檢視個別詳情。"
+  ],
+  [
+    "Os totais acompanham os filtros aplicados; a lista é paginada e os indicadores de confiabilidade são calculados no BI.",
+    "Totals follow applied filters; the list is paged and reliability indicators are calculated in BI.",
+    "總數依已套用的篩選條件計算；清單分頁顯示，可靠度指標由 BI 計算。"
+  ],
+  [
+    "Use Filtrar para atualizar lista, totais e exportações com os mesmos critérios.",
+    "Select Filter to update the list, totals and exports with the same criteria.",
+    "點選「篩選」以相同條件更新清單、總數與匯出結果。"
+  ],
+  [
+    "Enquanto houver filtros não aplicados, os resultados ainda correspondem à pesquisa anterior.",
+    "With unapplied filters, results still reflect the previous query.",
+    "當篩選條件尚未套用時，結果仍是前一次查詢的資料。"
+  ],
+  [
+    "Lista de chamados",
+    "Call list",
+    "呼叫清單"
+  ],
+  [
+    "Exibe somente a página atual de chamados autorizados, na ordem selecionada.",
+    "Shows the current page of authorized calls in the selected order.",
+    "依選定順序顯示目前頁面的授權呼叫。"
+  ],
+  [
+    "O total de resultados filtrados pode ser maior que os cartões visíveis. Selecione um chamado para ver detalhes.",
+    "Filtered results may exceed visible cards. Select a call to inspect its details.",
+    "符合篩選條件的總數可能多於目前顯示的卡片；請選擇呼叫查看詳情。"
+  ],
+  [
+    "Os dados apresentados pertencem ao chamado selecionado e às informações autorizadas para este perfil.",
+    "Shown data belongs to the selected call and the information authorized for this profile.",
+    "所顯示資料屬於選定呼叫及此帳號獲授權查看的資訊。"
+  ],
+  [
+    "Marcos sem evidência válida não são reconstruídos; a auditoria e as sessões técnicas podem ser expandidas.",
+    "Milestones without valid evidence are not reconstructed; audit events and technician sessions can be expanded.",
+    "不會重建缺乏有效證據的節點；可展開稽核事件與維護作業時段。"
+  ],
+  [
+    "Ordem de serviço informada para este chamado. A OS permite rastrear o atendimento, mas não é um indicador do BI.",
+    "The work order linked to this call. It helps trace service but is not a BI indicator.",
+    "此呼叫關聯的工單，用於追蹤維護，但不是 BI 指標。"
+  ],
+  [
+    "Data e horário em que o chamado foi aberto, conforme o registro.",
+    "Recorded date and time when the call was opened.",
+    "此呼叫開啟時記錄的日期與時間。"
+  ],
+  [
+    "Data e horário da conclusão administrativa do chamado, quando disponível.",
+    "Recorded administrative closure time, when available.",
+    "若有記錄，顯示呼叫行政結案的日期與時間。"
+  ],
+  [
+    "Última modificação registrada; não representa necessariamente novo atendimento ou parada.",
+    "Last recorded change; it does not necessarily mean another service visit or stop.",
+    "最後一次變更紀錄，不一定表示新的維護或停機。"
+  ],
+  [
+    "Categoria ou Grupo registrado no momento da abertura. O nome histórico pode diferir do cadastro atual.",
+    "Category or group saved at opening; historical names may differ from current settings.",
+    "開啟時儲存的分類或群組；歷史名稱可能與目前設定不同。"
+  ],
+  [
+    "Setor ou especialidade informada na abertura; não é necessariamente a classificação final da falha.",
+    "Sector or specialty at opening; this may differ from the final fault classification.",
+    "開啟時填入的部門或專業類別，不一定是最終故障分類。"
+  ],
+  [
+    "Diagnóstico registrado para o evento, usado na interpretação e elegibilidade conforme regras do BI.",
+    "Diagnosis recorded for the event, used under BI interpretation and eligibility rules.",
+    "該事件的故障診斷，依 BI 規則用於解讀與資格判定。"
+  ],
+  [
+    "Prioridade atribuída ao chamado. Não equivale à duração da parada nem ao impacto financeiro.",
+    "Priority assigned to the call. It is not the stop duration or financial impact.",
+    "呼叫的優先等級，並不等同停機時長或財務影響。"
+  ],
+  [
+    "Pessoas vinculadas ao chamado. Consulte as sessões individuais para compreender os tempos de atuação.",
+    "People linked to the call. Inspect individual sessions to understand their work time.",
+    "與呼叫相關的人員；請查看個別作業時段了解實際工時。"
+  ],
+  [
+    "Detalhamento do chamado",
+    "Call details",
+    "呼叫詳情"
+  ],
+  [
+    "Detalhe do histórico",
+    "History details",
+    "歷史詳情"
+  ],
+  [
+    "A linha do tempo contém apenas eventos vinculados a este chamado e máquina. Eventos administrativos sem vínculo e registros legados ausentes não são inventados.",
+    "The timeline includes only events linked to this call and machine; unrelated actions and missing legacy records are not invented.",
+    "時間軸僅包含與此呼叫和設備相關的事件；不補造無關操作或缺失的舊版紀錄。"
   ]
 ]
