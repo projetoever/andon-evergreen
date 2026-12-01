@@ -23,7 +23,9 @@ test("MOB 1.2: every machine remains visible in a vertical two-column mobile gri
   assert.match(grid, /grid-cols-2 items-stretch/);
   assert.match(grid, /lg:grid-cols-5/);
   assert.match(grid, /hidden lg:absolute lg:flex/);
-  assert.match(grid, /flex-col items-stretch gap-2 lg:h-full lg:flex-row/);
+  assert.match(grid, /grid-cols-2 items-stretch gap-2 p-1\\.5 sm:grid-cols-2 md:grid-cols-3 lg:flex/);
+  assert.match(grid, /contents lg:block lg:h-full lg:min-w-full/);
+  assert.match(grid, /contents lg:grid lg:h-full/);
   assert.match(grid, /lg:translate-x-\[var\(--dashboard-page-offset\)\]/);
   assert.match(grid, /pages\.map\(\(page, index\)/);
   assert.doesNotMatch(grid, /max-lg:h-0 max-lg:overflow-hidden/);
