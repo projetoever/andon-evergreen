@@ -233,12 +233,12 @@ function OperationalImpact({call}:{call:GlobalHistoryCallDetail}) {
     ? "Parada não apurada"
     : stopped > 0 ? "Com parada registrada" : "Sem parada registrada";
   return (
-    <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Impacto operacional")}
-            <HistoryInfoButton title="Impacto operacional" description="Indica a parada atribuída ao chamado, separando produção programada e períodos sem programação quando houver dados suficientes." detail="Uma parada física registrada não significa automaticamente tempo elegível nos indicadores consolidados do BI." />>
+    <section className="rounded-xl border border-border bg-card p-4" aria-label={ui("Impacto operacional")}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-bold">
             <Gauge className="h-4 w-4 text-primary" />{ui("Impacto operacional")}
+            <HistoryInfoButton title="Impacto operacional" description="Indica a parada atribuída ao chamado, separando produção programada e períodos sem programação quando houver dados suficientes." detail="Uma parada física registrada não significa automaticamente tempo elegível nos indicadores consolidados do BI." />
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
             {ui("Impacto atribuído ao chamado e classificação por histórico de produção, quando comprovada.")}
