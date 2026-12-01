@@ -68,7 +68,7 @@ test("agenda atualização automática e limpa o timer", () => {
   assert.equal(clearedIntervalId, 42);
 });
 
-test("centraliza o relógio do dashboard e preserva o relógio da máquina", async () => {
+test("alinha relógio ao título no celular, centraliza no desktop e preserva relógio da máquina", async () => {
   const [dashboard, machineHeader] = await Promise.all([
     readFile(new URL("../src/pages/DashboardPage.tsx", import.meta.url), "utf8"),
     readFile(
@@ -84,11 +84,11 @@ test("centraliza o relógio do dashboard e preserva o relógio da máquina", asy
   );
   assert.match(
     dashboard,
-    /row-start-3 justify-self-center sm:col-span-2 sm:row-start-2 md:col-span-1 md:col-start-2 md:row-start-1[\s\S]*<ClockDisplay \/>/,
+    /col-start-2 row-start-1 justify-self-end sm:col-span-2 sm:row-start-2 sm:justify-self-center md:col-span-1 md:col-start-2 md:row-start-1[\s\S]*<ClockDisplay \/>/,
   );
   assert.match(
     dashboard,
-    /row-start-2 flex max-w-full flex-wrap items-center justify-start gap-2 sm:col-start-2 sm:row-start-1 sm:justify-end sm:justify-self-end md:col-start-3/,
+    /col-span-2 row-start-2 flex w-full min-w-0 items-center justify-start gap-1\.5 overflow-x-auto[\s\S]*sm:col-span-1 sm:col-start-2 sm:row-start-1[\s\S]*md:col-start-3/,
   );
 
   assert.match(machineHeader, /<ClockDisplay \/>[\s\S]*Som do ANDON/);
