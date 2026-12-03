@@ -469,8 +469,8 @@ export function AndonBiPage() {
 
   return (
     <main className="andon-screen-enter bi-page min-h-dvh bg-background lg:h-dvh lg:overflow-hidden text-foreground">
-      <div className="mx-auto flex w-full min-w-0 max-w-[1920px] flex-col gap-3 px-3 py-3 sm:px-4 md:px-6 lg:h-full">
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-border pb-3">
+      <div className="bi-page-shell mx-auto flex w-full min-w-0 max-w-[1920px] flex-col gap-3 px-3 py-3 sm:px-4 md:px-6 lg:h-full">
+        <header className="bi-page-header flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-border pb-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
               <BarChart3 className="h-3.5 w-3.5" />
@@ -523,7 +523,7 @@ export function AndonBiPage() {
           </div>
         </header>
 
-        <section className="grid shrink-0 grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2 sm:gap-3 sm:p-3 lg:grid-cols-4">
+        <section className="bi-page-filters grid shrink-0 grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2 sm:gap-3 sm:p-3 lg:grid-cols-4">
           <label className="grid min-w-0 gap-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
             {t("Período")}
             <select

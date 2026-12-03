@@ -134,7 +134,7 @@ export function BiExecutiveSummary({
   }
 
   return (
-    <section className="rounded-xl border border-border bg-card p-3 shadow-sm">
+    <section className="bi-executive-summary rounded-xl border border-border bg-card p-3 shadow-sm">
       <div className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
         <div>
           <h2 className="text-xs font-black uppercase tracking-wide">{ui("Resumo executivo")}</h2>
@@ -147,7 +147,7 @@ export function BiExecutiveSummary({
 
       {overview.responsibility && (
         <div
-          className="mt-1 text-[11px] leading-4 text-muted-foreground"
+          className="bi-executive-context mt-1 text-[11px] leading-4 text-muted-foreground"
           aria-label={ui("Responsabilidade e qualidade dos indicadores")}
         >
           <p>
@@ -175,11 +175,11 @@ export function BiExecutiveSummary({
         </div>
       )}
 
-      <div className="mt-2 grid gap-2 lg:grid-cols-4">
+      <div className="bi-executive-items mt-2 grid gap-2 lg:grid-cols-4">
         {items.slice(0, 4).map((item, index) => (
           <div
             key={item.text}
-            className={`flex gap-2 rounded-lg border p-2 ${TONE_CLASSES[item.tone]}`}
+            className={`bi-executive-item flex gap-2 rounded-lg border p-2 ${TONE_CLASSES[item.tone]}`}
           >
             <span
               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-black ${NUMBER_CLASSES[item.tone]}`}

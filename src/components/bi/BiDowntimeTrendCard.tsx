@@ -50,7 +50,7 @@ export function BiDowntimeTrendCard({
       </p>
 
       {data.length ? (
-        <div className="mt-2 h-60 min-w-0 lg:h-auto lg:min-h-0 lg:flex-1">
+        <div className="bi-overview-plot mt-2 h-60 min-w-0 lg:h-auto lg:min-h-0 lg:flex-1">
           <BiChartExplorer
             title={ui("Tempo de parada por dia")}
             description={ui("Horas de parada em cada data · dias parciais no período móvel")}
