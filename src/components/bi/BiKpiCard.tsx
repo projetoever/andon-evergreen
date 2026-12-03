@@ -89,7 +89,7 @@ export function BiKpiCard({
   const lowSample = typeof sampleSize === "number" && sampleSize > 0 && sampleSize < 5;
 
   return (
-    <article className={`min-w-0 rounded-xl border p-3 lg:p-4 shadow-sm ${TONE_CLASSES[tone]}`} title={help ? undefined : tooltip}>
+    <article className={`bi-kpi-card min-w-0 rounded-xl border p-3 lg:p-4 shadow-sm ${TONE_CLASSES[tone]}`} title={help ? undefined : tooltip}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-1">
           <span className="min-w-0 text-xs font-black uppercase tracking-wide text-muted-foreground">
@@ -142,7 +142,7 @@ export function BiKpiCard({
         <Icon className={`h-4 w-4 shrink-0 ${ICON_CLASSES[tone]}`} aria-hidden="true" />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-end gap-2">
+      <div className="bi-kpi-value mt-3 flex flex-wrap items-end gap-2">
         <div className="break-words text-2xl lg:text-3xl font-black tabular-nums">{value}</div>
         {comparisonLabel && trend && (
           <span
@@ -156,10 +156,10 @@ export function BiKpiCard({
         )}
       </div>
 
-      <p className="mt-2 min-h-8 text-xs leading-4 text-muted-foreground">{detail}</p>
+      <p className="bi-kpi-detail mt-2 min-h-8 text-xs leading-4 text-muted-foreground">{detail}</p>
 
       {lowSample && (
-        <span className="mt-2 inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">
+        <span className="bi-kpi-sample mt-2 inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">
           {ui("Baixa amostra")}
         </span>
       )}
