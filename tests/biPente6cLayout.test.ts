@@ -52,3 +52,32 @@ test("PENTE6C: testes anteriores de precisão e apresentações permanecem regis
     assert.ok(packageJson.scripts["test:ui"].includes(file), file);
   }
 });
+
+test("PENTE5-B desktop: overview keeps one navigation, a protected plot row and scroll fallback", () => {
+  const css = read("../src/styles.css");
+  const overview = read("../src/components/bi/BiOverviewWorkspace.tsx");
+  const tabs = read("../src/components/bi/BiWorkspaceTabs.tsx");
+  const page = read("../src/pages/AndonBiPage.tsx");
+  assert.match(tabs, /bi-workspace-select/);
+  assert.match(tabs, /bi-workspace-tabs/);
+  assert.match(css, /@media \(min-width: 40rem\)\s*\{\s*\.bi-page \.bi-workspace-select\s*\{\s*display: none;/);
+  assert.match(css, /@media \(min-width: 64rem\) and \(max-height: 56rem\)/);
+  assert.match(css, /\.bi-page \.bi-overview-layout\s*\{[^}]*display: flex;[^}]*flex-direction: column;[^}]*overflow-y: auto;/);
+  assert.match(css, /\.bi-page \.bi-overview-charts\s*\{[^}]*min-height: 19rem;/);
+  assert.match(css, /\.bi-page \.bi-overview-charts \.bi-overview-plot\s*\{[^}]*min-height: 13\.5rem;/);
+  assert.match(css, /\.bi-page \.bi-overview-kpis \.bi-kpi-detail\s*\{[^}]*min-height: 0;/);
+  assert.match(overview, /biMeasurementStartAt/);
+  assert.equal((overview.match(/bi-overview-layout/g) ?? []).length, 2);
+  assert.equal((overview.match(/bi-overview-charts/g) ?? []).length, 2);
+  assert.match(page, /bi-page-shell/);
+  assert.match(page, /bi-page-filters/);
+  for (const file of ["BiOverviewWorkspace", "BiDailyAvailabilityCard", "BiDowntimeTrendCard"]) {
+    const component = read("../src/components/bi/" + file + ".tsx");
+    assert.match(component, /bi-overview-plot mt-2 h-60/);
+    assert.match(component, /BiChartExplorer/);
+    assert.match(component, /ResponsiveContainer/);
+  }
+  assert.match(overview, /onDrilldown\(\{/);
+  assert.match(read("../src/components/bi/BiKpiCard.tsx"), /Baixa amostra/);
+  assert.match(read("../src/components/bi/BiExecutiveSummary.tsx"), /bi-executive-context/);
+});
