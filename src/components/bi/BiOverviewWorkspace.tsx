@@ -46,8 +46,8 @@ export function BiOverviewWorkspace({
   if (loading && !overview) {
     return (
       <section role="status" aria-label={t("Carregando indicadores do BI")}
-        className="grid min-w-0 gap-3 lg:h-full lg:min-h-0 lg:grid-rows-[auto_auto_minmax(12rem,1fr)]">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-hidden="true">
+        className="bi-overview-layout grid min-w-0 gap-3 lg:h-full lg:min-h-0 lg:grid-rows-[auto_auto_minmax(12rem,1fr)] lg:overflow-y-auto">
+        <div className="bi-overview-kpis grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-hidden="true">
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className="space-y-3 rounded-xl border border-border bg-card p-4">
               <Skeleton className="h-4 w-2/3 motion-reduce:animate-none" />
@@ -57,7 +57,7 @@ export function BiOverviewWorkspace({
           ))}
         </div>
         <Skeleton className="h-20 rounded-xl motion-reduce:animate-none" aria-hidden="true" />
-        <div className="grid gap-3 lg:grid-cols-3" aria-hidden="true">
+        <div className="bi-overview-charts grid gap-3 lg:grid-cols-3" aria-hidden="true">
           {Array.from({ length: 3 }, (_, i) => (
             <div key={i} className="rounded-xl border border-border bg-card p-4 space-y-3">
               <Skeleton className="h-4 w-2/5 motion-reduce:animate-none" />
@@ -115,13 +115,13 @@ export function BiOverviewWorkspace({
   } as const;
 
   return (
-    <div className="grid min-w-0 gap-3 lg:h-full lg:min-h-0 lg:grid-rows-[auto_auto_minmax(12rem,1fr)] lg:overflow-y-auto">
+    <div className="bi-overview-layout grid min-w-0 gap-3 lg:h-full lg:min-h-0 lg:grid-rows-[auto_auto_minmax(12rem,1fr)] lg:overflow-y-auto">
       {overview?.biMeasurementStartAt && <p role="note" className="text-xs text-muted-foreground">
         {ui("Indicadores a partir de {0}. Histórico anterior preservado para auditoria.", {
           0: new Date(overview.biMeasurementStartAt).toLocaleString(getInterfaceLocale()),
         })}
       </p>}
-      <section className="grid shrink-0 grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <section className="bi-overview-kpis grid shrink-0 grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <BiKpiCard
           label={t("Disponibilidade")}
           help={help.availability}
@@ -242,7 +242,7 @@ export function BiOverviewWorkspace({
         <div className="h-32 animate-pulse rounded-xl border border-border bg-muted/20" />
       )}
 
-      <section className="grid min-w-0 gap-3 lg:min-h-0 lg:grid-cols-3">
+      <section className="bi-overview-charts grid min-w-0 gap-3 lg:min-h-0 lg:grid-cols-3">
         <BiDailyAvailabilityCard data={scheduled} />
 
         <BiDowntimeTrendCard data={overview?.downtimeTrend ?? []} />
@@ -258,7 +258,7 @@ export function BiOverviewWorkspace({
           </div>
 
           {overview?.machinePareto.length ? (
-            <div className="mt-2 h-60 min-w-0 lg:h-auto lg:min-h-0 lg:flex-1">
+            <div className="bi-overview-plot mt-2 h-60 min-w-0 lg:h-auto lg:min-h-0 lg:flex-1">
               <BiChartExplorer
                 title={t("Máquinas com maior parada")}
                 description={ui("Parada acumulada por máquina · clique para detalhar")}
