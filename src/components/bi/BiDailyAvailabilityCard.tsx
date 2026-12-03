@@ -39,7 +39,7 @@ export function BiDailyAvailabilityCard({
         {ui("Tempo programado sem paradas registradas · percentual")}
       </p>
       {available ? (
-        <div className="mt-2 h-60 min-w-0 lg:h-auto lg:min-h-0 lg:flex-1">
+        <div className="bi-overview-plot mt-2 h-60 min-w-0 lg:h-auto lg:min-h-0 lg:flex-1">
           <BiChartExplorer
             title={ui("Disponibilidade por dia")}
             description={ui("Tempo programado sem paradas registradas · percentual")}
