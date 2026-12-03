@@ -65,7 +65,7 @@ export function BiWorkspaceTabs({
   const { t } = useLanguage();
   return (
     <>
-      <label className="block min-w-0 rounded-xl border border-border bg-card/70 p-2 text-xs font-bold text-muted-foreground sm:hidden">
+      <label className="bi-workspace-select block min-w-0 rounded-xl border border-border bg-card/70 p-2 text-xs font-bold text-muted-foreground sm:hidden">
         {ui("Áreas do ANDON BI")}
         <select
           value={activeTab}
@@ -81,7 +81,7 @@ export function BiWorkspaceTabs({
         </select>
       </label>
     <nav
-      className="hidden shrink-0 gap-2 overflow-x-auto sm:flex lg:grid lg:grid-cols-5 lg:overflow-visible rounded-xl border border-border bg-card/70 p-2"
+      className="bi-workspace-tabs hidden shrink-0 gap-2 overflow-x-auto sm:flex lg:grid lg:grid-cols-5 lg:overflow-visible rounded-xl border border-border bg-card/70 p-2"
       aria-label={ui("Áreas do ANDON BI")}
     >
       {TABS.map((tab) => {
