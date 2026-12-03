@@ -217,6 +217,18 @@ jobs:
           ANDON_TEST_TLS_CERT=/tmp/andon-admission-browser/cert.pem \
           ANDON_PLAYWRIGHT_MODULE=/tmp/andon-playwright/node_modules/playwright/index.mjs \
           node tests/browser/hubUsers.mjs
+          ANDON_PLAYWRIGHT_MODULE=/tmp/andon-playwright/node_modules/playwright/index.mjs \
+          ANDON_BI_LAYOUT_EVIDENCE_DIR=docs/validation/bi-desktop-layout \
+          node tests/browser/biDesktopLayout.mjs
+
+      - name: Publicar capturas do layout BI
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bi-desktop-layout-visual-evidence
+          path: docs/validation/bi-desktop-layout
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Publicar capturas da admissão
         if: always()
