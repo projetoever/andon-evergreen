@@ -76,16 +76,13 @@ function Start-AndonDetachedRuntimeScript {
         Out-Null
 }
 
-$mutex =
-    New-Object System.Threading.Mutex(
-        $false,
-        "Global\ANDON_Runtime_Watchdog_1_0_0_pilot_1"
-    )
-
+$mutex = $null
 $hasMutex = $false
 $exitCode = 0
 
 try {
+    $mutex = Open-AndonWatchdogMutex
+
     try {
         $hasMutex = $mutex.WaitOne(0, $false)
     } catch [System.Threading.AbandonedMutexException] {
@@ -219,7 +216,7 @@ try {
             -Level "ERRO" `
             -Message $_.Exception.Message
     } catch {
-        Write-Error $_.Exception.Message
+        Write-Error $_.Exception.Message -ErrorAction Continue
     }
 } finally {
     if ($hasMutex) {
@@ -229,7 +226,9 @@ try {
         }
     }
 
-    $mutex.Dispose()
+    if ($null -ne $mutex) {
+        $mutex.Dispose()
+    }
 }
 
 exit $exitCode
