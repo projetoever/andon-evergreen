@@ -326,7 +326,7 @@ function Start-AndonRuntime {
         if ($watchdogExitCode -ne 0) {
             throw (
                 "Watchdog falhou (codigo $watchdogExitCode). " +
-                "Verifique o Docker/PostgreSQL e os logs do ANDON. " +
+                "Consulte logs\watchdog.log para identificar bloqueio de concorrencia, acesso, Docker/PostgreSQL ou falha de servicos. " +
                 "Nenhum sucesso sera informado com API e frontend inativos."
             )
         }

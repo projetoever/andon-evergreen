@@ -3,6 +3,66 @@ $ErrorActionPreference = "Stop"
 $script:AndonRuntimeContext = $null
 $script:AndonRequiredNodeVersion = "v22.23.2"
 
+# Keep the existing global identity across upgrades and Windows logon sessions.
+# Only elevated Administrators and SYSTEM may synchronize the watchdog.
+function Open-AndonWatchdogMutex {
+    param(
+        [string]$Name = "Global\ANDON_Runtime_Watchdog_1_0_0_pilot_1",
+        [ValidateRange(0, 360)][int]$AccessRetrySeconds = 30
+    )
+
+    $rights = [System.Security.AccessControl.MutexRights]::Synchronize -bor
+        [System.Security.AccessControl.MutexRights]::Modify
+    $security = [System.Security.AccessControl.MutexSecurity]::new()
+    $security.SetAccessRuleProtection($true, $false)
+    foreach ($sidValue in @("S-1-5-18", "S-1-5-32-544")) {
+        $sid = [System.Security.Principal.SecurityIdentifier]::new($sidValue)
+        $rule = [System.Security.AccessControl.MutexAccessRule]::new(
+            $sid,
+            $rights,
+            [System.Security.AccessControl.AccessControlType]::Allow
+        )
+        $security.AddAccessRule($rule)
+    }
+
+    $timer = [System.Diagnostics.Stopwatch]::StartNew()
+    while ($true) {
+        try {
+            # Opening with only Modify/Synchronize also works on an existing
+            # mutex whose ACL grants these rights but not FullControl.
+            try {
+                return [System.Threading.Mutex]::OpenExisting($Name, $rights)
+            } catch [System.Threading.WaitHandleCannotBeOpenedException] {
+                # Another process may create it between OpenExisting and
+                # the constructor. Never switch to a different mutex name.
+                $createdNew = $false
+                try {
+                    return [System.Threading.Mutex]::new(
+                        $false, $Name, [ref]$createdNew, $security
+                    )
+                } catch [System.UnauthorizedAccessException] {
+                    return [System.Threading.Mutex]::OpenExisting($Name, $rights)
+                }
+            }
+        } catch [System.UnauthorizedAccessException] {
+            # A legacy process may still own a mutex with a restrictive ACL.
+            # Retry the SAME name until its final handle closes; never bypass
+            # the lock, take ownership or change the live object's permissions.
+            if ($timer.Elapsed.TotalSeconds -ge $AccessRetrySeconds) {
+                throw [System.UnauthorizedAccessException]::new(
+                    "Acesso ao mutex global do watchdog negado. Aguarde o watchdog anterior terminar e tente novamente; nenhuma segunda instancia foi iniciada.",
+                    $_.Exception
+                )
+            }
+            Start-Sleep -Milliseconds 500
+        } catch [System.Threading.WaitHandleCannotBeOpenedException] {
+            # A competing creator may have closed its last handle already.
+            if ($timer.Elapsed.TotalSeconds -ge $AccessRetrySeconds) { throw }
+            Start-Sleep -Milliseconds 100
+        }
+    }
+}
+
 function Get-AndonRuntimeConfigPath {
     if (![string]::IsNullOrWhiteSpace($env:ANDON_CONFIG_PATH)) {
         return $env:ANDON_CONFIG_PATH
