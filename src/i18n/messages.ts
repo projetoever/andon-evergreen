@@ -1,5 +1,7 @@
 /** Authored interface and system messages. Never pass user content as a key. */
 export const messages: ReadonlyArray<readonly [string, string, string]> = [
+  // MOB 2.1 — HTTPS context warning (not a certificate verdict).
+  ["Conexão sem contexto seguro. A instalação completa exige HTTPS confiável. Confira a validade, o endereço e a autoridade do certificado com a TI.","Insecure browser context. Full installation requires trusted HTTPS. Ask IT to verify the certificate validity, address and issuing authority.","瀏覽器環境不安全。完整安裝需要可信任的 HTTPS。請與資訊部門確認憑證有效期、網址及簽發機構。"],
   // MOB 2 — smartphone installation and shortcut guidance.
   ["Acesso rápido pela tela inicial do smartphone.","Quick access from your smartphone home screen.","從手機主畫面快速開啟。"],
   ["Instalar ANDON","Install ANDON","安裝 ANDON"],

@@ -536,6 +536,14 @@ try {
     await page.goto("https://127.0.0.1:4188/hub");
     const setupDialog = page.getByRole("dialog", { name: "Identifique-se para acessar o Hub" });
     await setupDialog.waitFor();
+    const inlineInstall = setupDialog.locator('[data-mobile-app-install="inline"]');
+    if (viewport.width < 640) {
+      await inlineInstall.getByRole("button", { name: /Instalar ANDON|Criar atalho/ }).click();
+      await inlineInstall.getByText("O ANDON precisa de conexão com o servidor da empresa. O aplicativo não autoriza acesso nem operações offline.").waitFor();
+      assert.equal(await page.getByRole("dialog", { name: "ANDON no smartphone" }).count(), 0);
+    } else {
+      assert.equal(await inlineInstall.count(), 0);
+    }
     await setupDialog.getByRole("link", { name: "Primeiro acesso — Admin principal" }).click();
     await page.waitForURL((url) => url.pathname === "/hub/admin");
     await page.getByRole("heading", { name: "Primeiro acesso — Admin principal" }).waitFor();
@@ -639,6 +647,10 @@ try {
       await page.goto("https://127.0.0.1:4188/andon");
       const button = page.getByRole("button", { name: "Configurar sons do ANDON" });
       await button.waitFor();
+      const mobileInstall = page.getByRole("button", { name: /Instalar ANDON|Criar atalho/ });
+      if (viewport.width < 640) await mobileInstall.waitFor();
+      else assert.equal(await mobileInstall.count(), 0);
+      await noOverflow();
       await button.click();
       await page.waitForURL((url) => url.pathname === "/andon/admin");
       const workspace = page.getByRole("region", { name: "Painel administrativo do ANDON" });

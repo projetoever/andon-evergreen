@@ -51,9 +51,14 @@ test("MOB 2: prompt respects device, secure context, user gesture and native ins
   assert.match(app, /await prompt\.prompt\(\)/);
   assert.match(app, /consumePrompt\(\)/);
   assert.match(app, /nav\.standalone === true/);
-  assert.match(app, /if \(!secure \|\| !prompt\)/);
+  assert.match(app, /if \(!secure \|\| !prompt \|\| variant === "inline"\)/);
   assert.match(app, /Adicionar à Tela de Início/);
-  assert.match(app, /Conexão HTTP/);
+  assert.match(app, /Conexão sem contexto seguro/);
+  assert.match(app, /max-width: 767px/);
+  assert.match(app, /h-11 w-11 shrink-0 p-0 lg:hidden/);
   assert.doesNotMatch(app, /serviceWorker\.register|localStorage|sessionStorage|accessRequest\(|fetch\(/);
-  assert.match(hub, /<AppInstallButton \/>/);
+  assert.match(hub, /!centralIdentityRequired && <AppInstallButton \/>/);
+  assert.match(hub, /<HubIdentityPanel access=\{access\} onChanged=\{refresh\} \/>\s*<AppInstallButton variant="inline" \/>/);
+  const dashboard = (await read("src/pages/DashboardPage.tsx")).toString();
+  assert.match(dashboard, /<LanguageSelector mobileCompact \/>\s*<AppInstallButton variant="toolbar" \/>/);
 });

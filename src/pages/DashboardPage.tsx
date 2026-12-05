@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useAndon } from "@/context/AndonProvider";
 import { StatusSummaryBar } from "@/components/layout/StatusSummaryBar";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
+import { AppInstallButton } from "@/components/layout/AppInstall";
 import { ModuleNavigation } from "@/components/layout/ModuleNavigation";
 import { AudioPlaybackRecovery } from "@/components/common/AudioPlaybackRecovery";
 import { useModuleAccess } from "@/context/ModuleAccessProvider";
@@ -476,6 +477,7 @@ export function DashboardPage() {
         </div>
         <div className="row-start-2 flex max-w-full flex-wrap items-center justify-start gap-2 sm:col-start-2 sm:row-start-1 sm:justify-end sm:justify-self-end md:col-start-3 max-sm:col-span-2 max-sm:w-full max-sm:flex-nowrap max-sm:gap-1.5 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:pb-1 max-sm:[&>div]:max-w-none max-sm:[&>div]:flex-nowrap">
           <LanguageSelector mobileCompact />
+          <AppInstallButton variant="toolbar" />
           <button
             type="button"
             title={t(attentionMode === "discreet" ? "Ativar destaque intenso dos cards" : "Ativar destaque discreto dos cards")}
