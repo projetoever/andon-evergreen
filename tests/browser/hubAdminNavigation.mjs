@@ -465,7 +465,7 @@ try {
     const installCard = page.locator("[data-mobile-app-install]");
     if (viewport.width < 640) {
       await installCard.waitFor();
-      assert.equal(await installCard.locator("img").evaluate(img => img.complete && img.naturalWidth === 192), true);
+      assert.equal(await installCard.locator("img").evaluate(async img => { await img.decode(); return img.naturalWidth === 192; }), true);
       await page.evaluate(() => {
         const event = new Event("beforeinstallprompt", { cancelable: true });
         Object.defineProperties(event, {
