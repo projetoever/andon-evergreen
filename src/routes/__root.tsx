@@ -21,6 +21,7 @@ import { ThemeProvider } from "@/theme/ThemeProvider";
 import { GlobalVisualPaletteProvider } from "@/theme/GlobalVisualPaletteProvider";
 import { ModuleAccessProvider, useModuleAccess } from "@/context/ModuleAccessProvider";
 import { AndonBrowserIdentity } from "@/components/layout/AndonBrowserIdentity";
+import { AppInstallProvider } from "@/components/layout/AppInstall";
 import { UiAuditTracker } from "@/components/security/UiAuditTracker";
 import { canOpenPinnedMachineHistory } from "@/services/lockedMachineHistoryPolicy";
 
@@ -61,6 +62,9 @@ export const Route = createRootRoute({
         name: "description",
         content: "Sistema Andon industrial para acompanhar máquinas e chamados em tempo real.",
       },
+      { name: "theme-color", content: "#113149" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "ANDON" },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "ANDON Industrial" },
       {
@@ -87,6 +91,8 @@ export const Route = createRootRoute({
       },
     ],
     links: [
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/andon-app-180.png" },
       {
         rel: "icon",
         type: "image/svg+xml",
@@ -123,7 +129,7 @@ function RootComponent() {
     <ModuleAccessProvider>
       <AndonBrowserIdentity />
       <UiAuditTracker />
-      <RootContent />
+      <AppInstallProvider><RootContent /></AppInstallProvider>
     </ModuleAccessProvider>
   );
 }
