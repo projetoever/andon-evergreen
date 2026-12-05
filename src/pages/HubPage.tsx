@@ -154,6 +154,7 @@ export function HubPage() {
           onClick={() => void refreshInitialStatus()}>
           {ui("Tentar novamente")}
         </Button>
+        <AppInstallButton variant="inline" />
       </main>
     );
     if (!initialStatus.passwordConfigured) return (
@@ -217,7 +218,7 @@ export function HubPage() {
             {t("Operação, indicadores e prioridades em um só lugar.")}
           </p>
         </section>
-        <AppInstallButton />
+        {!centralIdentityRequired && <AppInstallButton />}
         {checking && (
           <section
             role="status"
@@ -274,6 +275,7 @@ export function HubPage() {
                     <LanguageSelector compact />
                   </div>
                   <HubIdentityPanel access={access} onChanged={refresh} />
+                  <AppInstallButton variant="inline" />
                 </DialogContent>
               </Dialog>
             )}
