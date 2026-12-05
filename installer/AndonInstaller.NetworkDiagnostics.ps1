@@ -163,7 +163,15 @@ function Show-AndonHttpsNetworkDiagnostics {
         (Test-Path "$($Config.tlsCertificatePath)" -PathType Leaf)) {
         try {
             $certificate = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2("$($Config.tlsCertificatePath)")
-            Write-Host ("Certificado servidor: validade ate {0}" -f $certificate.NotAfter.ToString("yyyy-MM-dd"))
+            Write-Host ("Certificado servidor: valido de {0} ate {1}" -f $certificate.NotBefore.ToString("yyyy-MM-dd"), $certificate.NotAfter.ToString("yyyy-MM-dd"))
+            $san = $certificate.Extensions | Where-Object { $_.Oid.Value -eq "2.5.29.17" } | Select-Object -First 1
+            Write-Host ("SAN do certificado: {0}" -f $(if ($san) { $san.Format($false) } else { "ausente" }))
+            $sha256 = [System.Security.Cryptography.SHA256]::Create()
+            try {
+                $fingerprint = ([System.BitConverter]::ToString($sha256.ComputeHash($certificate.RawData))).Replace("-", ":")
+                Write-Host ("SHA-256 do certificado servidor: {0}" -f $fingerprint)
+            } finally { $sha256.Dispose() }
+            Write-Host "Compare o host HTTPS configurado ao SAN e o certificado exibido no navegador. Nao confunda a impressao do servidor com a da CA."
             $issuerHint = Get-AndonCertificateIssuerHint -Issuer "$($certificate.Issuer)" -Subject "$($certificate.Subject)"
             Write-Host ("Tipo aparente de CA: {0}" -f $issuerHint)
             if ($issuerHint -eq "MKCERT_TEST_CA") {
