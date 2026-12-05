@@ -167,12 +167,51 @@ try {
     Write-Host "2 - HTTPS LOCAL assistido (acesso somente neste computador)"
     Write-Host "3 - HTTPS DE REDE (certificado emitido por CA confiavel)"
     Write-Host "4 - Diagnosticar HTTPS e confianca no smartphone (SOMENTE LEITURA)"
+    Write-Host "5 - Exportar CA publica para celular de HOMOLOGACAO (mkcert)"
     Write-Host "0 - Cancelar"
     Write-Host ""
     $choice = Read-Host "Escolha o modo"
 
     if ($choice -eq "0") {
         Write-AndonWarn "Configuracao cancelada."
+        exit 0
+    }
+
+    if ($choice -eq "5") {
+        Write-AndonHeader "EXPORTAR CA PUBLICA PARA HOMOLOGACAO MOBILE"
+        if ("$($config.transportMode)".Trim().ToLowerInvariant() -ne "https") {
+            throw "HTTPS ainda nao esta ativo. Use o diagnostico da opcao 4."
+        }
+        $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+        if ([int]$os.ProductType -ne 1) {
+            throw "Exportacao mkcert restrita a estacoes Windows de homologacao. Em servidor industrial use a CA gerenciada pela TI."
+        }
+        if (!$config.httpsHost -or !(Test-Path "$($config.tlsCertificatePath)" -PathType Leaf)) {
+            throw "Host/certificado HTTPS configurado ausente."
+        }
+        $mkcert = Get-AndonMkcertExecutable
+        if (!$mkcert) { throw "mkcert nao encontrado. Solicite a CA publica correta ao administrador; nenhuma CA nova sera criada." }
+        $caDirectory = (& $mkcert -CAROOT | Select-Object -Last 1).Trim()
+        if ($LASTEXITCODE -ne 0 -or !$caDirectory) { throw "Nao foi possivel localizar a CA mkcert existente." }
+        $rootPublic = Join-Path $caDirectory "rootCA.pem"
+        if (!(Test-Path $rootPublic -PathType Leaf)) { throw "Certificado publico da CA mkcert nao encontrado." }
+        Write-AndonWarn "LABORATORIO SOMENTE. Uma CA raiz confiada pode autenticar outros sites, nao apenas o ANDON."
+        Write-AndonWarn "Transfira apenas o certificado publico .cer por canal confiavel a um aparelho de teste autorizado. Compare a impressao SHA-256."
+        Write-AndonWarn "Nao instalar CA de teste em aparelho pessoal/produtivo sem aprovacao da TI. Nunca compartilhe a chave privada."
+        if (!(Read-AndonYesNo "Autoriza somente a exportacao do certificado publico para homologacao?" $false)) {
+            Write-AndonWarn "Exportacao cancelada. Nenhuma alteracao realizada."
+            exit 0
+        }
+        $exporter = Join-Path $Global:AndonProjectPath "scripts\export-mobile-test-ca.mjs"
+        if (!(Test-Path $Global:AndonNodeExePath -PathType Leaf) -or !(Test-Path $exporter -PathType Leaf)) {
+            throw "Atualize o ANDON pelo instalador oficial antes de exportar."
+        }
+        $destination = Join-Path ([System.IO.Path]::GetTempPath()) ("ANDON-CA-LAB-" + [guid]::NewGuid().ToString("N") + ".cer")
+        & $Global:AndonNodeExePath $exporter "$($config.tlsCertificatePath)" $rootPublic "$($config.httpsHost)" $destination
+        if ($LASTEXITCODE -ne 0) { throw "Exportacao recusada: confira o diagnostico de certificado/host da opcao 4." }
+        Write-AndonOk "Certificado publico exportado, sem alterar servicos, confianca Windows, firewall ou banco."
+        Write-Host "Instalacao no celular e manual, autorizada pela TI. Android: certificado de CA. iOS: instalar perfil e habilitar confianca SSL/TLS."
+        Write-Host ("Abra https://{0}:{1}/hub somente depois de verificar a confianca e o host." -f $config.httpsHost, $config.frontendPort)
         exit 0
     }
 
