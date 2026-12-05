@@ -31,19 +31,22 @@ export function AppInstallProvider({ children }: { children: ReactNode }) {
     const display = window.matchMedia("(display-mode: standalone)");
     const compactTouch = window.matchMedia("(max-width: 639px) and (pointer: coarse)");
     const nav = navigator as Navigator & { standalone?: boolean };
+    const ios = /iPhone|iPad|iPod/i.test(nav.userAgent) ||
+      (/Macintosh/i.test(nav.userAgent) && nav.maxTouchPoints > 1);
+    const android = /Android/i.test(nav.userAgent);
+    const isMobile = () => ios || android || compactTouch.matches;
     const update = () => {
-      const ios = /iPhone|iPad|iPod/i.test(nav.userAgent) ||
-        (/Macintosh/i.test(nav.userAgent) && nav.maxTouchPoints > 1);
-      const android = /Android/i.test(nav.userAgent);
       setDevice(previous => ({
         ...previous,
         platform: ios ? "ios" : android ? "android" : "other",
-        mobile: ios || android || compactTouch.matches,
+        mobile: isMobile(),
         secure: window.isSecureContext,
         installed: previous.installed || display.matches || nav.standalone === true,
       }));
     };
     const capture = (event: Event) => {
+      // Do not suppress native browser installation behavior on desktop.
+      if (!isMobile() || !window.isSecureContext) return;
       event.preventDefault();
       setNativePrompt(event as NativeInstallEvent);
     };
@@ -104,7 +107,7 @@ export function AppInstallButton() {
           <p className="text-xs leading-snug text-muted-foreground">{t("Acesso rápido pela tela inicial do smartphone.")}</p>
         </div>
         <Button type="button" variant="outline" onClick={() => void install()} disabled={busy}
-          className="min-h-11 shrink-0 gap-1.5 px-2 text-xs font-bold" data-audit-action="hub.app.install">
+          className="min-h-11 shrink-0 gap-1.5 px-2 text-xs font-bold">
           <Download className="h-4 w-4" aria-hidden="true" />
           {secure ? t("Instalar ANDON") : t("Criar atalho")}
         </Button>
