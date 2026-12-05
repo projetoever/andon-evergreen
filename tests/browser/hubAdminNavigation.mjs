@@ -43,7 +43,7 @@ try {
     { width: 1366, height: 768 },
     { width: 390, height: 844 },
   ]) {
-    const context = await browser.newContext({ viewport, ignoreHTTPSErrors: true });
+    const context = await browser.newContext({ viewport, hasTouch: viewport.width < 640, ignoreHTTPSErrors: true });
     await context.addInitScript(({ id }) => {
       localStorage.setItem("andon.workstationId", id);
       if (localStorage.getItem("andon.test.skipAdminAutoLogin") === "1") return;
@@ -450,6 +450,43 @@ try {
       sessionStorage.removeItem("andonAdminSession");
     });
     await page.reload();
+    // MOB 2: verify the compiled manifest and mobile installation UI. The
+    // synthetic event exercises the prompt lifecycle, not the OS installer.
+    await page.getByRole("button", { name: "Administração do Hub", exact: true }).waitFor();
+    const manifestLink = page.locator('link[rel="manifest"]');
+    assert.equal(await manifestLink.getAttribute("href"), "/manifest.webmanifest");
+    const manifestResponse = await page.request.get("https://127.0.0.1:4188/manifest.webmanifest");
+    assert.equal(manifestResponse.status(), 200);
+    assert.match(manifestResponse.headers()["content-type"], /application\/(manifest\+json|json)/);
+    assert.equal((await manifestResponse.json()).start_url, "/hub");
+    const iconResponse = await page.request.get("https://127.0.0.1:4188/andon-app-192.png");
+    assert.equal(iconResponse.status(), 200);
+    assert.match(iconResponse.headers()["content-type"], /image\/png/);
+    const installCard = page.locator("[data-mobile-app-install]");
+    if (viewport.width < 640) {
+      await installCard.waitFor();
+      assert.equal(await installCard.locator("img").evaluate(async img => { await img.decode(); return img.naturalWidth === 192; }), true);
+      await page.evaluate(() => {
+        const event = new Event("beforeinstallprompt", { cancelable: true });
+        Object.defineProperties(event, {
+          prompt: { value: async () => {} },
+          userChoice: { value: Promise.resolve({ outcome: "dismissed" }) },
+        });
+        window.dispatchEvent(event);
+      });
+      await installCard.getByRole("button", { name: "Instalar ANDON", exact: true }).click();
+      const instructions = page.getByRole("dialog", { name: "ANDON no smartphone" });
+      await instructions.waitFor();
+      await instructions.getByText("Abra o menu do navegador e procure Instalar app ou Adicionar à tela inicial.").waitFor();
+      await instructions.getByRole("button", { name: "Fechar", exact: true }).last().click();
+      await instructions.waitFor({ state: "hidden" });
+      await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+      await installCard.waitFor({ state: "hidden" });
+    } else {
+      assert.equal(await installCard.count(), 0, "installation card must not change the desktop Hub");
+    }
+    await noOverflow();
+
     // REFINE22: an unresolved router state must never leave a global loading
     // backdrop obscuring the Hub login or preventing an administrator click.
     assert.equal(await page.getByRole("status", { name: "Carregando página…" }).count(), 0);

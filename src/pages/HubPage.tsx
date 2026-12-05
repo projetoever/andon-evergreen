@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { LayoutGrid, LogOut, ScrollText, Settings } from "lucide-react";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
+import { AppInstallButton } from "@/components/layout/AppInstall";
 import { ModuleCards } from "@/components/layout/ModuleCards";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -216,6 +217,7 @@ export function HubPage() {
             {t("Operação, indicadores e prioridades em um só lugar.")}
           </p>
         </section>
+        <AppInstallButton />
         {checking && (
           <section
             role="status"

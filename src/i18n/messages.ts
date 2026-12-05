@@ -1,5 +1,19 @@
 /** Authored interface and system messages. Never pass user content as a key. */
 export const messages: ReadonlyArray<readonly [string, string, string]> = [
+  // MOB 2 — smartphone installation and shortcut guidance.
+  ["Acesso rápido pela tela inicial do smartphone.","Quick access from your smartphone home screen.","從手機主畫面快速開啟。"],
+  ["Instalar ANDON","Install ANDON","安裝 ANDON"],
+  ["Criar atalho","Create shortcut","建立捷徑"],
+  ["ANDON no smartphone","ANDON on your smartphone","手機版 ANDON"],
+  ["Adicione o ANDON à tela inicial para abrir o Hub com um toque.","Add ANDON to your home screen to open the Hub with one tap.","將 ANDON 加到主畫面，一鍵開啟 Hub。"],
+  ["Conexão HTTP: a instalação completa exige HTTPS confiável. Use o atalho, se disponível, ou consulte o administrador.","HTTP connection: full installation requires trusted HTTPS. Use a shortcut if available, or contact the administrator.","HTTP 連線：完整安裝需要可信任的 HTTPS。若可使用捷徑，請建立捷徑，或聯絡管理員。"],
+  ["Abra este endereço no Safari.","Open this address in Safari.","使用 Safari 開啟此網址。"],
+  ["Toque em Compartilhar e em Adicionar à Tela de Início.","Tap Share and Add to Home Screen.","點選分享，再選擇加入主畫面。"],
+  ["Ative Abrir como App da Web, se aparecer, e confirme em Adicionar.","Enable Open as Web App if shown, then tap Add.","如顯示「以網頁 App 開啟」，請啟用後點選加入。"],
+  ["Abra este endereço no Chrome ou em um navegador compatível.","Open this address in Chrome or a compatible browser.","使用 Chrome 或相容的瀏覽器開啟此網址。"],
+  ["Abra o menu do navegador e procure Instalar app ou Adicionar à tela inicial.","Open the browser menu and look for Install app or Add to Home screen.","開啟瀏覽器選單，尋找安裝應用程式或加入主畫面。"],
+  ["Confirme a criação do ícone do ANDON.","Confirm adding the ANDON icon.","確認新增 ANDON 圖示。"],
+  ["O ANDON precisa de conexão com o servidor da empresa. O aplicativo não autoriza acesso nem operações offline.","ANDON requires a connection to the company server. The app does not grant offline access or operations.","ANDON 需要連線至公司伺服器。此應用程式不允許離線存取或操作。"],
   // MOB 1.2 — concise mobile labels and accessible toolbar.
   ["Rodando", "Running", "運轉中"],
   ["Controles do ANDON", "ANDON controls", "ANDON 操作控制"],
